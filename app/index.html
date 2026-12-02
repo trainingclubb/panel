@@ -2677,6 +2677,13 @@ html.ui43-panel .ui43-sidebar button:focus-visible{outline:2px solid var(--teal)
 
 /* UI43-CSS-END */
 
+/* v84 · barra de la rutina con «X de N ejercicios» adentro (texto claro sobre el fondo, oscuro sobre lo hecho) */
+.prog2 .prog.ola{height:22px}
+.prog.ola .ptx{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;letter-spacing:.01em;color:var(--ink);pointer-events:none;white-space:nowrap}
+.prog.ola .ptx-on{color:#070807;transition:clip-path 1s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){.prog.ola .ptx-on{transition:none}}
+.restbtn:not(.restinfo){cursor:pointer}
+
 /* v82 · Gastos */
 :root{--g-ing:#1BA98B;--g-egr:#DC7031}
 :root[data-theme="light"]{--g-ing:#13866F;--g-egr:#C2561C}
@@ -4022,7 +4029,7 @@ function setRoll(el,t){
     o.className=dn?'out dn':'out'; box.appendChild(n); setTimeout(()=>{if(o.parentNode)o.remove()},420) }
 }
 const fmtR=ms=>{const s=Math.ceil(ms/1000);return `${Math.floor(s/60)}:${p2(s%60)}`};
-const restSecs=txt=>{const n=parseFloat(txt);return /min/.test(txt)?n*60:n};
+const restSecs=txt=>{const t=String(txt||'').toLowerCase().replace(',','.');let m=t.match(/(\d+)\s*[:']\s*(\d{1,2})\b/);if(m)return Math.min(1800,+m[1]*60+ +m[2]);m=t.match(/(\d+(?:\.\d+)?)\s*(?:min|m(?![a-z])|')/);let x=m?parseFloat(m[1])*60:0;const k=t.match(/(\d+)\s*(?:s|seg|")/);if(k&&(!m||t.indexOf(k[0])>t.indexOf(m[0])))x+= +k[1];else if(!m){const n=parseFloat(t);if(n>0)x=n<=10?n*60:n}return Math.min(1800,Math.round(x))};
 
 function timerCard(){
   if(false){
@@ -4037,7 +4044,7 @@ function timerCard(){
       <div class="reloj-acciones">${acciones}</div>
     </section>`;
   }
-  S.tmode='crono'; if(S.rest&&S.rest.run) S.rest.run=false; const c=true; const prevM=0; S.tmPrev=0;
+  const c=S.tmode!=='rest'; const prevM=S.tmPrev==null?(c?0:1):S.tmPrev; S.tmPrev=c?0:1;
   const sw=`<div class="tface"><div class="tbig num roll" id="swtime" data-fast="2" data-v="${fmtSW(swNow())}">${rollHTML(fmtSW(swNow()),2)}</div>
       <div class="tsub">${S.sw.run?'<span class="live"></span>En marcha':swNow()?'En pausa':'Listo para arrancar'}</div></div>
     <div class="tbtns"><button class="tb main ${S.sw.run?'running':''}" id="swgo">${S.sw.run?'Pausar':(swNow()?'Seguir':'Iniciar')}</button>
@@ -4052,6 +4059,7 @@ function timerCard(){
     <div class="tbtns"><button class="tb main ${S.rest.run?'running':''}" id="restgo">${S.rest.run?'Pausar':(r<S.rest.total&&r>0?'Seguir':'Iniciar')}</button>
     <button class="tb" id="restplus">+15 s</button><button class="tb" id="restreset">Reiniciar</button></div>`;
   return `<section class="timer ${S.sw.run&&c||S.rest.run&&!c?'run':''}" id="timer">
+    <div class="tmodes" role="group" aria-label="Modo" style="--m:${prevM}" data-to="${c?0:1}"><button data-tmode="crono" aria-pressed="${c}">Cronómetro</button><button data-tmode="rest" aria-pressed="${!c}">Temporizador</button></div>
     <div class="tbody ${prevM!==(c?0:1)?(c?'froml':'fromr'):''}">${c?sw:rs}</div></section>`;
 }
 
@@ -4231,10 +4239,10 @@ function screenRutina(){
   const hechos=new Set(R.map((x,i)=>rdHecho(R,i)?i:-1).filter(i=>i>=0)), rdNuevo=new Set(S.rdVisto?[...hechos].filter(i=>!S.rdVisto.has(i)):[]); S.rdVisto=hechos;
   const W=n?Math.round(d/n*100):0, W0=S.progW&&S.progW[S.day]!=null?S.progW[S.day]:W; S.progW=Object.assign(S.progW||{},{[S.day]:W});
   const fin=rfinHoy(), puedeFin=d>=1&&d<n&&!fin;
-  if(W0!==W) requestAnimationFrame(()=>requestAnimationFrame(()=>{ const i=document.querySelector('#scr-rutina .prog.ola i'); if(i) i.style.width=W+'%' }));
-  return `${timerCard()}<div class="rhead"><div><h2>Tu rutina</h2><p class="h2sub2">Armada por ${esc(profeNom(s))}</p></div><span class="num rcount"><span data-count="${d}" data-ck="rc${S.day}">${d}</span>/${n}</span></div>
+  if(W0!==W) requestAnimationFrame(()=>requestAnimationFrame(()=>{ const i=document.querySelector('#scr-rutina .prog.ola i'); if(i) i.style.width=W+'%'; const t=document.querySelector('#scr-rutina .prog.ola .ptx-on'); if(t) t.style.clipPath='inset(0 '+(100-W)+'% 0 0)' }));
+  return `${timerCard()}<div class="rhead"><div><h2>Tu rutina</h2><p class="h2sub2">Armada por ${esc(profeNom(s))}</p></div></div>
   ${R.length>1?`<div class="days hscroll" role="group" aria-label="Día">${R.map((x,i)=>`<button data-day="${i}" aria-pressed="${i===S.day}" class="${rdHecho(R,i)?'rdok':''} ${rdNuevo.has(i)?'rdnew':''}">${rdHecho(R,i)?'<b class="rdtic" aria-label="completo">✓</b>':''}${esc(x.d)}<small>${esc(x.t||'')}</small></button>`).join('')}</div>`:''}
-  <div class="prog2"><div class="prog ola" role="progressbar" aria-label="Ejercicios hechos" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${d}"><i style="width:${W0}%"></i></div>
+  <div class="prog2"><div class="prog ola" role="progressbar" aria-label="Ejercicios hechos" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${d}" aria-valuetext="${d} de ${n} ejercicios"><i style="width:${W0}%"></i><b class="ptx num" aria-hidden="true">${d} de ${n} ${n===1?'ejercicio':'ejercicios'}</b><b class="ptx ptx-on num" aria-hidden="true" style="clip-path:inset(0 ${100-W0}% 0 0)">${d} de ${n} ${n===1?'ejercicio':'ejercicios'}</b></div>
     <button type="button" class="rfin" data-rfin ${puedeFin?'':'tabindex="-1" aria-hidden="true" style="visibility:hidden"'}>Finalizar</button></div>
   <div class="exlist">${r.ex.map((e,i)=>{const k=S.day+'-'+i;const on=S.done.has(k); const RN=runOf(e); if(RN) return runCard(RN,k,on);
     const base=e[0], nombre=alternativaElegida(k,e), grupo=e[5];
@@ -4248,7 +4256,7 @@ function screenRutina(){
       ${e[6]?`<small class="nota-ej">${esc(e[6])}</small>`:''}
       ${e[4]?`<label class="serie-elegir">Ejercicio <select class="inp" data-alternativa="${k}" ${bloq?'disabled':''}><option value="">${esc(base)}</option><option value="${esc(e[4])}" ${nombre===e[4]?'selected':''}>${esc(e[4])} (alternativa)</option></select></label>`:''}
       ${ser2Html(e,k,on)}
-      <div class="ex2acc">${e[3]?`<span class="restbtn restinfo">⏱ Descanso ${esc(e[3])}</span>`:'<span></span>'}<button type="button" class="linkb" data-consulta-ej="${esc(nombre)}">Consultar al profe</button></div>
+      <div class="ex2acc">${e[3]&&restSecs(e[3])>0?`<button type="button" class="restbtn" data-rest="${restSecs(e[3])}" aria-label="Empezar descanso de ${esc(e[3])}">⏱ Descanso ${esc(e[3])}</button>`:e[3]?`<span class="restbtn restinfo">⏱ Descanso ${esc(e[3])}</span>`:'<span></span>'}<button type="button" class="linkb" data-consulta-ej="${esc(nombre)}">Consultar al profe</button></div>
     </div>`}).join('')}</div>
   ${n&&d===n?`<div class="rdfin ${rdNuevo.has(S.day)?'rdnew':''}"><span class="rdfico" aria-hidden="true">🏁</span><div><b>¡${esc(r.d)} completo!</b><small>Queda en verde toda la semana. El lunes se reinicia para volver a marcarlo.</small><button type="button" class="linkb" data-consulta-ej="">Consultar al profe</button></div></div>`:''}
   ${fin&&d<n?`<div class="rdfin rfinb"><span class="rdfico" aria-hidden="true">🏁</span><div><b>Rutina finalizada</b><small>Hiciste ${fin.h} de ${fin.n} ejercicios. ¡La próxima la completás!</small><button type="button" class="linkb" data-rfin-seguir>Seguir entrenando</button></div></div>`:''}`;
@@ -4510,7 +4518,7 @@ function screenLogin(logo){
   const body=m==='dni'?`<div class="field"><label for="dni">DNI</label><input class="inp num" id="dni" inputmode="numeric" autocomplete="username" placeholder="Ej: 38.456.789" maxlength="10" value="${d?fmtDNI(d):''}"></div>`
     :`${dniBox}<div class="field"><label for="lname">Nombre y apellido</label><input class="inp" id="lname" autocomplete="name" autocapitalize="words" placeholder="Ej: Juan Pérez"></div>`;
   const btn={dni:'Entrar',crear:'Crear cuenta'}[m];
-  const pie=m==='dni'?'Si es tu primer ingreso desde este celular, el gimnasio va a revisar la solicitud.':'';
+  const pie=m==='dni'?'Si el gimnasio ya te cargó, entrás directo. Si no, el gimnasio va a revisar tu solicitud.':'';
   return `<div class="login">
     <img class="lmark" src="${logo}" alt="Training Club">
     <div class="wm big"><b>Training</b><span>CLUB</span></div>
@@ -4923,7 +4931,7 @@ setInterval(()=>{
   if(reduceMotion){setRoll(document.getElementById('swtime'),fmtSW(swNow())); if(S.rest.run) setRoll(document.getElementById('resttime'),fmtR(restNow()))}
   if(S.rest.run){const r=restNow();
     if(r<=0&&tcbFinTarde()){}else if(r<=0){S.rest.run=false;S.rest.left=S.rest.total;S.rest.fin=S.rest.end;tcbGuardar(true);try{navigator.vibrate&&navigator.vibrate([180,90,180])}catch(e){}
-      toast('¡Terminó el temporizador! A la próxima serie');campana('descanso');if(S.view==='socio')render()}}
+      toast('¡Terminó el descanso! A la próxima serie');campana('descanso');if(S.view==='socio')render()}}
   const hp=document.getElementById('hpill');
   if(hp){const on=S.sw.run||S.rest.run; hp.hidden=!on||S.tab==='rutina';
     if(on) hp.textContent=S.rest.run?'⏳ '+fmtR(restNow()):'⏱ '+fmtSW(swNow()).slice(0,5)}
@@ -6071,6 +6079,7 @@ function screenPendiente(logo){
 /* ---------- Novedades del panel: se muestran una sola vez después de cada actualización ----------
    Al publicar una versión nueva del panel, agregá arriba su entrada con el número que va a tener. */
 const NOVEDADES=[
+  {v:'1.1.74',t:'Vuelve el temporizador',items:[['⏳','Volvió el temporizador al lado del cronómetro.'],['⏱','Tocá «Descanso» en un ejercicio y el temporizador arranca solo con ese tiempo.'],['📊','La barra de tu rutina te dice cuántos ejercicios hiciste de los que te tocan.']]},
   {v:'1.1.73',t:'Gastos del gimnasio',items:[['📊','Nueva sección Gastos en el panel: cargás alquiler, luz, agua, internet y más, y ves cuánto entró, cuánto salió y cuánto quedó cada mes.'],['📈','Gráfico de los últimos 6 meses y en qué se fue la plata.']]},
   {v:'1.1.72',t:'Logos sin fondo',items:[['💳','Los logos de Mercado Pago y Naranja X ahora se ven sin fondo, en blanco con el fondo oscuro y a color con el claro.']]},
   {v:'1.1.71',t:'Inicio más ordenado',items:[['🏠','En Inicio ves primero tu cuota, después tu asistencia y después las novedades.'],['💳','En Cómo pagar aparecen los logos oficiales de Mercado Pago y Naranja X.'],['⏱','En la rutina queda solo el cronómetro.']]},
@@ -8278,7 +8287,8 @@ document.addEventListener('click',e=>{
   if(b.id==='restplus'){const r=S.rest; if(r.run) r.end+=15000; else r.left+=15000; r.total=Math.max(r.total,restNow()); return render()}
   if(b.id==='restreset'){S.rest.run=false;S.rest.left=S.rest.total;return render()}
   if(b.dataset.rest){const ms=+b.dataset.rest*1000;S.rest={run:true,end:Date.now()+ms,left:ms,total:ms};S.tmode='rest';
-    S.relojGrande=false;toast('Temporizador de '+fmtR(ms)+' en marcha');return render()}
+    S.relojGrande=false;toast('Descanso de '+fmtR(ms)+' en marcha');render(true);
+    requestAnimationFrame(()=>{const t=document.getElementById('timer');if(t){const r=t.getBoundingClientRect();if(r.bottom<60||r.top>innerHeight-60)t.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'start'})}});return}
   if(b.id==='fin'){return render()}
   if(b.dataset.m){S.selMonth=+b.dataset.m;return render()}
   if(b.dataset.mrk!=null){ S.asView='rank'; S.rkP=S.mrkCara||'mes'; S.rkSig=null; S.tab='asist'; S.forceTop=true; return render() }
