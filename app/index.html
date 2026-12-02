@@ -2676,6 +2676,18 @@ html.ui43-panel .ui43-sidebar button:focus-visible{outline:2px solid var(--teal)
 @media(max-width:760px){html.ui43-panel .ui43-content .ui43-sociostable tr.rowlink>td{border:0;border-radius:0;box-shadow:none}}
 
 /* UI43-CSS-END */
+
+/* v95 · contador debajo de la foto de perfil: sin fondo y sin mover el encabezado */
+.apphead .avw{position:relative;display:flex;flex:none;margin-left:auto}
+.apphead .hshead~.avw{margin-left:0}
+.apphead .avw .avbtn{margin-left:0;transition:transform .3s var(--spring)}
+.apphead .avw.on .avbtn{transform:translateY(-5px) scale(.78)}
+.apphead .avw.on .avbtn:active{transform:translateY(-5px) scale(.7)}
+.apphead .avw .hpill{position:absolute;left:50%;top:calc(100% - 6px);transform:translateX(-50%);margin:0;padding:0;background:none;border-radius:0;box-shadow:none;color:var(--ink);font-size:13.5px;line-height:15px;font-weight:800;white-space:nowrap;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg),0 1px 5px var(--bg)}
+.apphead .avw .hpill.baja{color:var(--teal)}
+.apphead .avw .hpill[hidden]{display:none}
+.apphead .avw .hpill::after{content:'';position:absolute;left:-10px;right:-10px;top:-2px;bottom:-10px}
+@media (prefers-reduced-motion:reduce){.apphead .avw .avbtn{transition:none}}
 /* v94 · horarios de la semana */
 .horarios .hsem .hrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:baseline;padding:10px 2px;background:none;border:0;border-top:1px solid var(--line);font-size:13px;animation:none}
 .horarios .hsem .hrow b{white-space:nowrap}
@@ -3387,7 +3399,7 @@ function actBadge(){const n=actNuevas(),sube=n>ACT.n;ACT.n=n;
   document.querySelectorAll('[data-actbadge]').forEach(b=>{b.hidden=!n;b.textContent=n>9?'9+':n||'';
     const btn=b.closest('.actbtn');if(btn&&sube&&!reduceMotion){btn.classList.remove('actsuena');void btn.offsetWidth;btn.classList.add('actsuena')}})}
 async function actCargar(force){ if(!CLOUD||!sb||ACT.cargando) return; if(!force&&Date.now()-ACT.t<25000) return; ACT.cargando=true;
-  try{ const r=await sb.rpc('mi_actividad'); if(r&&!r.error&&Array.isArray(r.data)){
+  try{ const r=await tcHist('actividad','mi_actividad'); if(r&&!r.error&&Array.isArray(r.data)){
       const ya=new Set(ACT.lista.map(x=>x.tipo+x.ruta+x.quien+x.cuando)),primera=!ACT.t;ACT.lista=r.data;ACT.t=Date.now();
       const nuevo=primera?null:r.data.find(x=>!ya.has(x.tipo+x.ruta+x.quien+x.cuando)&&Date.parse(x.cuando)>actVisto());
       if(nuevo&&Date.now()-ACT.silencio>8000){const t=(nuevo.nombre||'Alguien')+(nuevo.tipo==='comentario'?' comentó '+actTu():' reaccionó a '+actTu()+' '+(nuevo.emoji||''));
@@ -3579,7 +3591,7 @@ async function hsCargar(force=false){
   const consulta=historias.consulta=Date.now();
   try{const rows=await q(sb.rpc('historias_activas'));if(historias.socio!==socio||consulta!==historias.consulta)return;
     const prev=new Map(historias.lista.map(h=>[h.ruta,h]));historias.lista=(rows||[]).map(h=>prev.get(h.ruta)||h);historias.error=false;historias.cargado=true;hsCargarFotos();
-    if(!navigator.connection?.saveData){const h=historias.lista[0];if(h)hsUrl(h).then(url=>{if(h.bytes>0&&h.bytes<600000&&!/\.(mp4|webm)$/i.test(h.ruta)){const im=new Image();im.src=url}}).catch(()=>{})}}
+    if(!navigator.connection?.saveData){const h=historias.lista[0];if(h&&!h.adel&&(h.adel=true))hsUrl(h).then(url=>{if(h.bytes>0&&h.bytes<600000&&!/\.(mp4|webm)$/i.test(h.ruta)){const im=new Image();im.src=url}}).catch(()=>{})}}
   catch{if(historias.socio===socio)historias.error=true}
   hsActualizar();
 }
@@ -4722,8 +4734,8 @@ function renderSocio(){
   const sube=t=>t==='perfil'||t==='chat', dir=same?'':sube(S.tab)?'navsube':sube(S.lastTab)?'navbaja':ti>pi?'fromr':ti<pi?'froml':'';
   $('#app').innerHTML=`<div class="phone"><div class="sbar" aria-hidden="true"><span class="num">9:41</span><span class="sicons"><i></i><i></i><i></i><b></b></span></div>
   <header class="apphead${S.tab==='inicio'?' verano-inicio':''}"><img src="${logo}" alt=""><div class="wm"><b>Training</b><span>CLUB</span></div>${historiasHead()}
-    <button class="hpill num" id="hpill" data-tab="rutina" data-retomar hidden></button>${actBtnHtml(false)}
-    <button class="avbtn" data-tab="perfil" aria-label="Mi perfil">${avatar()}</button></header>
+    ${actBtnHtml(false)}
+    <span class="avw ${hpOn()?'on':''}"><button class="avbtn" data-tab="perfil" aria-label="Mi perfil">${avatar()}</button><button class="hpill num ${S.rest.run?'baja':''}" id="hpill" data-tab="rutina" data-retomar aria-label="Volver a la rutina" ${hpOn()?'':'hidden'}>${hpOn()?hpTxt():''}</button></span></header>
   <div class="screen ${same?'':'enter '+dir}" id="scr-${S.tab}">${body}</div>
   <nav class="nav" aria-label="Secciones"><span class="ind" style="--x:${S.indFrom!=null?S.indFrom:(pi<0?ti:pi)};${ti<0?'opacity:0':''}"></span>${TABS.map(([k,l])=>`<button data-tab="${k}" ${S.tab===k||(k==='gimnasio'&&S.tab==='chat')?'aria-current="page"':''}>${ICONS[k]}<span>${l}</span>${k==='gimnasio'?`<i class="nbadge" data-chbadge ${chNoLeidosSocio()?'':'hidden'}>${chNoLeidosSocio()||''}</i>`:''}</button>`).join('')}</nav>${chFabHtml()}</div>`;
   const scr=document.querySelector('#app .screen'); if(S.forceTop){S.forceTop=false;scr.scrollTop=0}else scr.scrollTop=keep;
@@ -5081,14 +5093,17 @@ function animLoop(ts){
 }
 
 /* ---------- Ticker del reloj ---------- */
+/* v95 · contador chico debajo de la foto de perfil, mientras estás en otra sección */
+function hpOn(){ return !!(S.sw.run||S.rest.run)&&S.tab!=='rutina' }
+function hpTxt(){ return S.rest.run?fmtR(restNow()):fmtSW(swNow()).split('.')[0] }
 setInterval(()=>{
   if(reduceMotion){setRoll(document.getElementById('swtime'),fmtSW(swNow())); if(S.rest.run) setRoll(document.getElementById('resttime'),fmtR(restNow()))}
   if(S.rest.run){const r=restNow();
     if(r<=0&&tcbFinTarde()){}else if(r<=0){S.rest.run=false;S.rest.left=S.rest.total;S.rest.fin=S.rest.end;tcbGuardar(true);try{navigator.vibrate&&navigator.vibrate([180,90,180])}catch(e){}
       toast('¡Terminó el descanso! A la próxima serie');campana('descanso');if(S.view==='socio')render()}}
   const hp=document.getElementById('hpill');
-  if(hp){const on=S.sw.run||S.rest.run; hp.hidden=!on||S.tab==='rutina';
-    if(on) hp.textContent=S.rest.run?'⏳ '+fmtR(restNow()):'⏱ '+fmtSW(swNow()).slice(0,5)}
+  if(hp){const on=hpOn(); if(hp.hidden===on){hp.hidden=!on; hp.parentElement.classList.toggle('on',on)}
+    if(on){const t=hpTxt(); if(hp.textContent!==t) hp.textContent=t; hp.classList.toggle('baja',!!S.rest.run)}}
 },100);
 
 /* ---------- Panel del dueño / profe ---------- */
@@ -5402,8 +5417,8 @@ document.addEventListener('change',e=>{ if(e.target.id!=='chnuevo'||!e.target.va
 function proBar(){const n=(S.profes||[]).filter(p=>!p.aprobado).length; const nm=chNoLeidosProfe(); const PT=proTabs(n,nm); const t=Math.max(0,PT.findIndex(x=>x.k===(S.ptabP||'socios'))); const prev=S.pnPrev==null?t:S.pnPrev; S.pnPrev=t;
   return `<div class="probar"><div class="seg2 pnav gnpnav" role="group" aria-label="Secciones del panel" style="--m:${prev};--nt:${PT.length}" data-to="${t}">${PT.map((x,i)=>`<button data-pnav="${x.k}" aria-pressed="${t===i}">${PNAV_ICO[x.k]||''}<span>${x.l}</span>${x.extra||''}</button>`).join('')}</div>
   <div class="pwho"><label class="pfav" for="pfoto" title="Cambiar tu foto">${avatar('sm',PRO.foto||null,PRO.nombre+' '+PRO.apellido)}<i aria-hidden="true">✎</i></label><input type="file" id="pfoto" accept="image/*" hidden><span>Panel de <b>${esc(PRO.nombre+' '+PRO.apellido)}</b></span><button class="temab" id="temab" title="${document.documentElement.getAttribute('data-theme')==='light'?'Pasar a fondo oscuro':'Pasar a fondo claro'}" aria-label="Cambiar entre fondo claro y oscuro">${document.documentElement.getAttribute('data-theme')==='light'?'🌙':'☀️'}</button><button class="mini" id="gyminfob" title="Dirección, Instagram, WhatsApp e info del profe que ven los socios">📍 Info del gym</button><button class="mini" id="prologout">Cerrar sesión</button></div></div>`}
-async function cargarProfes(){
-  if(CLOUD){ if(sb&&S.pro){ try{S.profes=(await q(sb.rpc('profes_lista')))||[]}catch(e){} } }
+async function cargarProfes(dado){
+  if(CLOUD){ if(dado) S.profes=dado; else if(sb&&S.pro){ try{S.profes=(await q(sb.rpc('profes_lista')))||[]}catch(e){} } }
   else S.profes=profesLS().map(p=>Object.assign({},p,{yo:!!PRO&&p.dni===PRO.dni})).sort((a,b)=>(b.aprobado-a.aprobado)||(a.nombre+a.apellido).localeCompare(b.nombre+b.apellido,'es'));
   const yo=(S.profes||[]).find(p=>p.yo); if(yo&&PRO) PRO.foto=yo.foto||null;
 }
@@ -6108,12 +6123,42 @@ async function cargarPermisoTesoreria(){
  PRO.tesoreria=!r.error&&r.data===true;
  try{c1xPref=localStorage.getItem('tc-plata-off:'+PRO.dni)==='1'}catch(e){c1xPref=false}
 }
-async function loadAll(){ const e0=EDITS; cargarGym(); cargarChat(); cargarNovedades(); const x42pp=x42CargarPub();
+/* v95 · bajar solo lo que cambió. TCF = fotos por firma (md5) · TCC = última copia de cada tabla, con su firma */
+const TCF={}, TCC={}; let tcViejo=false;
+const tcfSt=()=>S.view==='duenio'&&!window.tcDesktop?sessionStorage:localStorage, TCFK=()=>S.view==='duenio'?'tc-fotos-panel':'tc-fotos';
+function tcfLeer(){ if(tcfLeer.ok) return; tcfLeer.ok=true; try{ const o=JSON.parse(tcfSt().getItem(TCFK())||'{}'); for(const [h,f] of Object.entries(o)) if(/^[0-9a-f]{32}$/.test(h)&&typeof f==='string') TCF[h]=f }catch(e){} }
+function tcfSumar(f){ const L=Object.entries(f||{}); if(!L.length) return; L.forEach(([h,x])=>{ delete TCF[h]; TCF[h]=x });
+  const o={}; let n=0; for(const [h,x] of Object.entries(TCF).reverse()){ n+=x.length; if(n>2e6) break; o[h]=x }   /* se guardan las más nuevas (hasta ~2 MB) */
+  try{ tcfSt().setItem(TCFK(),JSON.stringify(o)) }catch(e){} }
+function tcfBorrar(){ try{ tcfSt().removeItem(TCFK()) }catch(e){} }
+/* devuelve las filas con su foto puesta; si falta alguna foto corta, así nunca se guarda una ficha sin su foto */
+function tcfPoner(j){ return JSON.parse(j).map(o=>{ if(o&&o.fh){ if(TCF[o.fh]===undefined) throw Error('falta una foto'); o.foto=TCF[o.fh]; delete o.fh } return o }) }
+/* null = la base no tiene la función (o algo no cerró): se carga como siempre */
+async function cargaLiviana(tablas){ if(tcViejo||!sb) return null; tcfLeer();
+  const r=await sb.rpc('tc_carga',{p:Object.fromEntries(tablas.map(t=>[t,TCC[t]?TCC[t].h:''])),p_fotos:Object.keys(TCF)});
+  if(r.error){ if(r.error.code==='PGRST202') tcViejo=true; else if(!r.error.code) throw r.error; return null }
+  try{ const o={}; for(const t of tablas){ const x=r.data[t]; tcfSumar(x.f); if(x.d!==undefined) TCC[t]={h:x.h,j:JSON.stringify(x.d)}; o[t]=tcfPoner(TCC[t].j) } return o }
+  catch(e){ tablas.forEach(t=>delete TCC[t]); return null } }
+/* historias y actividad: mismas respuestas que las funciones de siempre */
+const TCH={};
+async function tcHist(que,vieja,args,rutas){ if(!tcViejo){ tcfLeer(); const k=que+'|'+(rutas||[]).join();
+    const r=await sb.rpc('tc_historias',{p_que:que,p_rutas:rutas||null,p_h:TCH[k]?TCH[k].h:'',p_fotos:Object.keys(TCF)});
+    if(!r.error&&r.data) try{ tcfSumar(r.data.f); if(r.data.d!==undefined) TCH[k]={h:r.data.h,j:JSON.stringify(r.data.d)}; return {data:tcfPoner(TCH[k].j),error:null} }catch(e){ delete TCH[k] }
+    else if(r.error&&r.error.code!=='PGRST202') return r }
+  return sb.rpc(vieja,args) }
+async function cargaCompleta(){ const dinero=!S.pro||puedeP('dinero');
+  const L=await cargaLiviana(['fichas','asistencias','progreso','medidas','sensaciones','running_reg','gym_info','mensajes',...(dinero?['pagos','planes']:[]),...(S.pro?['profes']:[]),...(S.pro&&esAdmin()?['sugerencias']:[])]);
+  if(L) return Object.assign(L,{liviana:true,pagos:L.pagos||[],planes:L.planes||null});
+  cargarGym(); cargarChat();
   const [so,pa,as,pr,me_,se,ru,pl]=await Promise.all([fichasVisibles(),S.pro&&!puedeP('dinero')?Promise.resolve([]):q(sb.from('pagos').select('*')),q(sb.from('asistencias').select('*')),q(sb.from('progreso').select('*')),q(sb.from('medidas').select('*')),sb.from('sensaciones').select('*').then(r=>r.data||[]),sb.from('running_reg').select('*').then(r=>r.data||[]),S.pro&&!puedeP('dinero')?Promise.resolve(null):sb.from('planes').select('*').order('orden').then(r=>r.error?null:r.data,()=>null)]);
+  return {fichas:so,pagos:pa,asistencias:as,progreso:pr,medidas:me_,sensaciones:se,running_reg:ru,planes:pl} }
+async function loadAll(){ const e0=EDITS; cargarNovedades(); const x42pp=x42CargarPub();
+  const L=await cargaCompleta(), so=L.fichas,pa=L.pagos,as=L.asistencias,pr=L.progreso,me_=L.medidas,se=L.sensaciones,ru=L.running_reg,pl=L.planes;
   if(EDITS!==e0||pend){ reload(); return }   /* hubo un cambio mientras se bajaba: no pisarlo */
   DB=buildDB({socios:so,pagos:pa,asis:as,prog:pr,med:me_,sens:se,runs:ru}); S.planesNube=!!pl; if(pl) setPlanes(pl); SNAP=norm(DB);
+  if(L.liviana){ cargarGym(L.gym_info); cargarChat(L) }
   if(S.view==='duenio'&&S.pro){const d=await q(sb.from('dispositivos').select('uid,socio_id,aprobado,creado').eq('aprobado',false)); const byId={}; Object.values(DB.socios).forEach(s=>byId[s.id]=s);
-    S.c2reg={}; d.forEach(x=>{S.c2reg[x.socio_id]=x.creado}); S.disp=d.map(x=>({uid:x.uid,s:byId[x.socio_id],creado:x.creado})).filter(x=>x.s&&x.s.aprobado!==false); await cargarProfes()}
+    S.c2reg={}; d.forEach(x=>{S.c2reg[x.socio_id]=x.creado}); S.disp=d.map(x=>({uid:x.uid,s:byId[x.socio_id],creado:x.creado})).filter(x=>x.s&&x.s.aprobado!==false); await cargarProfes(L.profes)}
   if(S.user){const s=DB.socios[S.user.dni]; if(s){S.name=s.name; if(s.photo!==undefined) S.photo=s.photo}}
   if(x42pp) await x42pp; ultimaCargaCompleta=Date.now();enviarMarcas();
 }
@@ -6194,7 +6239,7 @@ function tcLock(name,t,fn){
 }
 async function cerrarSesionPanel(b){
  b.disabled=true;
- try{await q(sb.rpc('profe_salir'));await sb.auth.signOut({scope:'local'});location.reload()}
+ try{await q(sb.rpc('profe_salir'));tcfBorrar();await sb.auth.signOut({scope:'local'});location.reload()}
  catch(e){b.disabled=false;toast('No se pudo cerrar la sesión: '+errTxt(e))}
 }
 async function bootCloud(){
@@ -6227,8 +6272,8 @@ async function bootCloud(){
       if(S.user&&!S.pendiente||S.pro) reload();
     };
     sb.channel('tc').on('postgres_changes',{event:'*',schema:'public'},onChange).subscribe(estado=>{conectado=estado==='SUBSCRIBED'});
-    /* respaldo: si el tiempo real se corta, igual se actualiza cada 30 s y al volver a la app */
-    setInterval(()=>{ if(document.visibilityState==='visible'&&(S.pendiente||Date.now()-ultimaCargaCompleta>(conectado&&S.view!=='duenio'?120000:25000))) onChange({}) },30000);
+    /* respaldo: si el tiempo real se corta, igual se actualiza cada 30 s y al volver a la app (solo baja lo que cambió) */
+    setInterval(()=>{ if(document.visibilityState==='visible'&&(S.pendiente||Date.now()-ultimaCargaCompleta>(conectado?(S.view==='duenio'?55000:120000):25000))) onChange({}) },30000);
     document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&(S.pendiente||!conectado||Date.now()-ultimaCargaCompleta>15000)) onChange({}) });
     S.ready=true; render(); lanzarAviso(); activarPush();
   }catch(e){
@@ -6251,6 +6296,7 @@ function screenPendiente(logo){
 /* ---------- Novedades del panel: se muestran una sola vez después de cada actualización ----------
    Al publicar una versión nueva del panel, agregá arriba su entrada con el número que va a tener. */
 const NOVEDADES=[
+  {v:'1.1.79',t:'Más liviano',items:[['⚡','El panel y la app bajan solo lo que cambió: gastan muchísimos menos datos y actualizan más rápido.'],['⏱️','En la app, el cronómetro y el temporizador se ven debajo de la foto de perfil cuando estás en otra sección.']]},
   {v:'1.1.78',t:'Horarios desde el panel',items:[['🕒','En Info del gimnasio editás los horarios de cada día: abrir, cerrar, agregar franjas y copiar a otros días.'],['📅','Podés abrir sábados y domingos: esos días la entrada cuenta como cualquier otro.'],['📱','Los socios ven el horario nuevo apenas guardás.']]},
   {v:'1.1.77',t:'Cuántos pagaron, mes a mes',items:[['💳','En Pagos ves cuántos socios pagaron la cuota del mes, cuántos faltan y la diferencia con el mes anterior.'],['📊','Compará los últimos 6 meses: tocá una barra para ver ese mes.'],['✅','En la app, los días de la rutina que completás quedan tachados toda la semana.']]},
   {v:'1.1.76',t:'Avisos más prolijos',items:[['🔔','Los avisos y las confirmaciones ahora son parte del panel, ya no la ventanita de Windows.'],['📊','En «Horarios con más gente» se ven todas las barras.'],['⬇️','La actualización está en el menú de la izquierda, y siempre te lleva directo a la última versión.']]},
@@ -7829,7 +7875,7 @@ function hsFotoDe(k){if(k===HS_GYM)return hsGymFoto();if(S.view==='socio'&&k===m
 function hsCara(g,cls){if(cls==='fallo')return '<i>!</i>';const f=hsFotoDe(g.k);if(f)return `<i class="hsfoto"><img src="${esc(f)}" alt="" decoding="async"></i>`;
   const n=String(g.autor||'?').trim();return `<i>${g.k===HS_GYM?'TC':esc((n[0]||'?').toUpperCase())}</i>`}
 function hsCargarFotos(){if(!CLOUD||!sb||Date.now()-(historias.fotosT||0)<60000)return;historias.fotosT=Date.now();
-  Promise.resolve(sb.rpc('historias_fotos')).then(r=>{if(r&&!r.error&&Array.isArray(r.data)){const m={};r.data.forEach(x=>{if(x&&x.k&&x.foto)m[x.k]=x.foto});
+  Promise.resolve(tcHist('fotos','historias_fotos')).then(r=>{if(r&&!r.error&&Array.isArray(r.data)){const m={};r.data.forEach(x=>{if(x&&x.k&&x.foto)m[x.k]=x.foto});
     if(JSON.stringify(m)!==JSON.stringify(historias.fotos||{})){historias.fotos=m;hsActualizar()}}},()=>{})}
 
 /* historias: vistas, me gusta y reacciones */
@@ -7841,7 +7887,7 @@ function hsSetReac(h,em){h.info=h.info||{reac:[],vistas:[]};const yo=hsQuien();h
   if(em)h.info.reac.unshift({quien:yo,nombre:'Vos',foto:S.view==='socio'?me()?.photo:PRO&&PRO.foto,emoji:em,cuando:new Date().toISOString()})}
 function hsInfo(h,force){if(!CLOUD||!sb)return Promise.resolve();if(!force&&h.infoT&&Date.now()-h.infoT<15000)return Promise.resolve();
   if(h.guardando)return Promise.resolve();const revision=h.infoRevision||0,consulta=h.infoConsulta=(h.infoConsulta||0)+1;
-  h.infoT=Date.now();return Promise.all([sb.rpc('historias_info',{p_rutas:[h.ruta]}),Promise.resolve(sb.rpc('historias_comentarios',{p_ruta:h.ruta})).catch(()=>null)]).then(([r,rc])=>{if(consulta!==h.infoConsulta||revision!==(h.infoRevision||0)||!r||r.error||!Array.isArray(r.data))return;
+  h.infoT=Date.now();return Promise.all([tcHist('info','historias_info',{p_rutas:[h.ruta]},[h.ruta]),tcHist('comentarios','historias_comentarios',{p_ruta:h.ruta},[h.ruta]).catch(()=>null)]).then(([r,rc])=>{if(consulta!==h.infoConsulta||revision!==(h.infoRevision||0)||!r||r.error||!Array.isArray(r.data))return;
     const yo=hsQuien(),nom=x=>x.quien===yo?'Vos':(x.nombre||'Alguien');
     h.info={reac:r.data.filter(x=>x.tipo==='reaccion').map(x=>({...x,nombre:nom(x)})),vistas:r.data.filter(x=>x.tipo==='vista').map(x=>({...x,nombre:nom(x)})),com:rc&&!rc.error&&Array.isArray(rc.data)?rc.data.map(x=>({...x,nombre:nom(x)})):((h.info&&h.info.com)||[])}},()=>{})}
 function hsMini(x){const n=String(x.nombre||'?').trim();return x.foto?`<i class="hsmini"><img src="${esc(x.foto)}" alt=""></i>`:`<i class="hsmini">${esc((n.replace(/^Prof\.\s*/,'')[0]||'?').toUpperCase())}</i>`}
@@ -8224,9 +8270,10 @@ const chBurbujas=(L,yo)=>{ let out='', dia=null;
     out+=`<div class="bub ${mio?'mio':'otro'} ${m.media?'bconm':''} ${m.media&&m.media.t==='aud'&&!m.borrado?'baud':''} ${prim?'prim':''} ${ult?'ult':''} ${m.env?'env':''} ${m.err?'err':''} ${m.nuevo?'nuevo':''} ${m.flash?'eflash':''} ${S.chEdit&&String(S.chEdit.id)===String(m.id)?'editando':''} ${m.borrado?'bdel':''}" data-mid="${esc(m.id)}">${!mio&&ult?`<span class="bav">${avatar('xs',chFotoDe(m),chNomDe(m))}</span>`:''}${c1xBau(m,mio,prim,yo)}${m.borrado?`<p class="bdelt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>${mio?'Eliminaste este mensaje':'Este mensaje fue eliminado'}</p>`:`${m.media?chMediaHtml(m):''}${m.texto?`<p>${chLink(m.texto)}</p>`:''}`}<small>${m.editado&&!m.borrado?'<em class="bed">editado</em>':''}${chHm(m.creado)}${m.borrado?'':st}</small>${m.err?`<button type="button" class="bretry" data-retry="${esc(m.id)}">No se envió · Reintentar</button>`:''}</div>` });
   return out };
 const ICO_SEND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>';
-async function cargarChat(){ if(!CLOUD||!sb) return;
-  try{ const r=await sb.from('mensajes').select('*').order('id',{ascending:false}).limit(3000); if(r.error) return;
-    let sg=SUGS; if(S.pro&&esAdmin()){ const q=await sb.from('sugerencias').select('*').order('id',{ascending:false}).limit(300); if(!q.error) sg=q.data.map(x=>({id:x.id,texto:x.texto,creado:x.creado,leida:x.leida})) }
+async function cargarChat(dado){ if(!CLOUD||!sb) return;
+  try{ const admin=S.pro&&esAdmin(), L=dado&&dado.mensajes?dado:await cargaLiviana(['mensajes',...(admin?['sugerencias']:[])]);
+    const r=L?{data:L.mensajes}:await sb.from('mensajes').select('*').order('id',{ascending:false}).limit(3000); if(r.error) return;
+    let sg=SUGS; if(admin){ const q=L&&L.sugerencias?{data:L.sugerencias}:await sb.from('sugerencias').select('*').order('id',{ascending:false}).limit(300); if(!q.error) sg=q.data.map(x=>({id:x.id,texto:x.texto,creado:x.creado,leida:x.leida})) }
     const viejos=new Set(MSGS.map(m=>m.id)), antes=JSON.stringify([MSGS,SUGS]);
     MSGS=r.data.reverse().map(m=>({id:m.id,k:m.socio_id,de:m.de,autor:m.autor,texto:m.texto,media:m.media||null,creado:m.creado,leido:m.leido,editado:m.editado||null,borrado:m.borrado||null,nuevo:viejos.size&&!viejos.has(m.id)}));
     SUGS=sg; if(antes!==JSON.stringify([MSGS,SUGS])) chRefrescar(true) }catch(e){} }
@@ -8403,8 +8450,8 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-eqadd],[d
   else { const i=+b.dataset.eqsub; if(i>1){ [L[i-1],L[i]]=[L[i],L[i-1]]; render(true) } }
   eqCambio() },true);
 /* nube: se baja junto con el resto (loadAll) y si cambió se refresca la pantalla sin saltos */
-async function cargarGym(){ if(!CLOUD||!sb) return;
-  try{ const {data,error}=await sb.from('gym_info').select('*').eq('id',1).maybeSingle(); if(error) return;
+async function cargarGym(filas){ if(!CLOUD||!sb) return;
+  try{ const {data,error}=filas?{data:filas.find(x=>x.id===1)||null}:await sb.from('gym_info').select('*').eq('id',1).maybeSingle(); if(error) return;
     const n=data||{}, antes=JSON.stringify(GYM); if(JSON.stringify(n.cierres)!==JSON.stringify(GYM?.cierres)){S.rkC={};S.mrkSig=null} GYM=n;
     if(antes!==JSON.stringify(n)&&S.ready){ const a=document.activeElement; if(!a||!/INPUT|SELECT|TEXTAREA/.test(a.tagName)) render(true) } }catch(e){} }
 /* panel: editor de la info del gimnasio (en la sección Profes) */
