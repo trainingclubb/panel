@@ -2,7 +2,7 @@
 <html lang="es-AR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#070807">
 <meta name="description" content="Training Club: tu rutina, tus cuotas y tus asistencias. Una marca de Forge Studio.">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -15,8 +15,8 @@
 <title>Training Club · Panel del gimnasio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Archivo:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Archivo:wght@700;800&family=Inter:wght@400;500;600;700&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
 <script>(function(){var t='oscuro';try{t=localStorage.getItem('tc-tema')||'oscuro'}catch(e){}
 var d=t==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):(t==='claro'?'light':'dark');
 document.documentElement.setAttribute('data-theme',d);document.documentElement.setAttribute('data-tema',t)})()</script>
@@ -29,9 +29,9 @@ document.documentElement.setAttribute('data-theme',d);document.documentElement.s
   --grad:linear-gradient(120deg,var(--yellow) 0%,var(--lime) 40%,var(--teal) 100%);
   --accent:#24C9A7; --accent-soft:#0F2B25; --on-accent:#05110E;
   --ok:#24C9A7; --ok-bg:#0F2B25; --bad:#FF5D4E; --bad-bg:#361411; --warn:#FCE024; --warn-bg:#2E2A0A; --future:#1B1E1B;
-  --display:"Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
-  --wide:Archivo, Inter, system-ui, sans-serif;
-  --body:Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display:"Bricolage Grotesque", "Arial Narrow", system-ui, sans-serif;
+  --wide:"Plus Jakarta Sans", system-ui, sans-serif;
+  --body:"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -2677,6 +2677,26 @@ html.ui43-panel .ui43-sidebar button:focus-visible{outline:2px solid var(--teal)
 
 /* UI43-CSS-END */
 
+/* v86 · audio como en WhatsApp: mantener, soltar para mandar, deslizar arriba para dejarlo grabando */
+.chsend.mic{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.chrech{display:none;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px;font-weight:700;color:var(--muted);text-align:center;transition:transform .08s linear}
+.chrec.hold .chrecw{display:none}.chrec.hold .chrech{display:block}.chrec.hold .chrecx{visibility:hidden}
+.chlock{position:fixed;z-index:121;width:44px;height:100px;box-sizing:border-box;border-radius:22px;background:var(--surface);border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;padding-top:12px;gap:6px;color:var(--ink);pointer-events:none;animation:chrIn .25s var(--spring) both;transition:transform .08s linear}
+.chlock svg{width:20px;height:20px}
+.chlock .chlkf{font-size:20px;line-height:1;font-weight:800;opacity:.75;animation:chlkUp 1.2s ease-in-out infinite}
+@keyframes chlkUp{0%,100%{transform:translateY(5px)}50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.chlock .chlkf{animation:none}}
+/* v86 · letra nueva: los títulos en su versión angosta, así entran igual que antes */
+html{font-stretch:80%}
+/* v86 · en el celu se siente app: no se selecciona texto, no aparece el menú del navegador, no hay zoom por doble toque ni rebote de página */
+*{-webkit-tap-highlight-color:transparent}
+@media (hover:none) and (pointer:coarse){
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;overscroll-behavior:none}
+  body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+  img,a{-webkit-touch-callout:none;-webkit-user-drag:none}
+}
+
 /* v84 · barra de la rutina con «X de N ejercicios» adentro (texto claro sobre el fondo, oscuro sobre lo hecho) */
 .prog2 .prog.ola{height:22px}
 .prog.ola .ptx{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;letter-spacing:.01em;color:var(--ink);pointer-events:none;white-space:nowrap}
@@ -4408,7 +4428,7 @@ function screenCuotas(){
     : c==='na'?`<div><span>Estado</span><span>No tenías cuota este mes</span></div>`
     : `<div><span>Estado</span><span class="pill warn">Todavía no vence</span></div><div><span>Vence</span><span class="num">${venc}</span></div><div><span>Monto</span><span class="num">${fmt(s.precio)}</span></div>`;
   const pagados=MES.filter((_,k)=>mesEstado(s,k)==='paid').length;
-  return `${y47Card(s)}<div class="yearhead"><h2>Cuotas ${Y}</h2><span class="num" style="color:var(--muted);font-size:13px">${pagados} pago${pagados===1?'':'s'} · ${esc(s.plan)} ${fmt(s.precio)}</span></div>
+  return `${S.y47ver?y47Card(s):''}<div class="yearhead"><h2>Cuotas ${Y}</h2><span class="num" style="color:var(--muted);font-size:13px">${pagados} pago${pagados===1?'':'s'} · ${esc(s.plan)} ${fmt(s.precio)}</span></div>
   <div class="legend"><span><i style="background:var(--ok)"></i>Pagado</span><span><i style="background:var(--bad)"></i>Adeuda</span><span><i style="background:var(--teal)"></i>Avisado</span><span><i style="background:#a9b6ff"></i>En pausa</span><span><i style="background:var(--muted)"></i>Próximo</span></div>
   <div class="months">${cells}</div>
   <div class="detail"><strong style="font-size:15px">${MES[i]} ${Y}</strong>${det}</div>
@@ -4552,6 +4572,7 @@ async function entrarSocio(dni,name,nuevo){ if(await c2PendAntes(dni,name)) retu
 }
 
 function renderSocio(){
+  if(S.tab!=='cuotas') S.y47ver=false;
   const logo=document.querySelector('.brand img').src;
   if(!S.user){
     $('#app').innerHTML=`<div class="phone"><div class="sbar" aria-hidden="true"><span class="num">9:41</span><span class="sicons"><i></i><i></i><i></i><b></b></span></div>
@@ -6079,6 +6100,7 @@ function screenPendiente(logo){
 /* ---------- Novedades del panel: se muestran una sola vez después de cada actualización ----------
    Al publicar una versión nueva del panel, agregá arriba su entrada con el número que va a tener. */
 const NOVEDADES=[
+  {v:'1.1.75',t:'Audios como en WhatsApp y letra nueva',items:[['🎤','Mantené apretado el micrófono para grabar y soltá para mandar. Deslizá para arriba y queda grabando solo; a la izquierda, se cancela.'],['📱','La app ya no se agranda ni selecciona texto sin querer: se siente como una app.'],['🔤','Letra nueva, más linda y fácil de leer.'],['💳','«Pausar o dar de baja mi cuota» está en Inicio, en tu cuota.']]},
   {v:'1.1.74',t:'Vuelve el temporizador',items:[['⏳','Volvió el temporizador al lado del cronómetro.'],['⏱','Tocá «Descanso» en un ejercicio y el temporizador arranca solo con ese tiempo.'],['📊','La barra de tu rutina te dice cuántos ejercicios hiciste de los que te tocan.']]},
   {v:'1.1.73',t:'Gastos del gimnasio',items:[['📊','Nueva sección Gastos en el panel: cargás alquiler, luz, agua, internet y más, y ves cuánto entró, cuánto salió y cuánto quedó cada mes.'],['📈','Gráfico de los últimos 6 meses y en qué se fue la plata.']]},
   {v:'1.1.72',t:'Logos sin fondo',items:[['💳','Los logos de Mercado Pago y Naranja X ahora se ven sin fondo, en blanco con el fondo oscuro y a color con el claro.']]},
@@ -6572,7 +6594,7 @@ const c1xFecha=c=>{try{return new Date(c).toLocaleDateString('es-AR',{day:'2-dig
 function c1xChatFn(){ if(!puedeP('chat')) return ()=>false; if(esAdmin()) return ()=>true;
   const ks=new Set(Object.values(DB.socios).filter(s=>PRO&&s.rutinaProfe===PRO.dni).map(chK)); return k=>ks.has(k) }
 function c1xAutor(m){ let a=String((m&&m.autor)||'').trim(); if(!a||a==='Tu profe') a=PROFE; return /^prof\.?\s/i.test(a)?a:'Prof. '+a }
-function c1xFoto(a){ const n=String(a||'').replace(/^prof\.?\s*/i,'').trim().toLowerCase(); if(!n) return null;
+function c1xFoto(a){ const n=String(a||'').replace(/^prof(?:\.|esora?)?\s+/i,'').trim().toLowerCase(); if(!n) return null;
   let L=S.view==='socio'?profesPub():(S.profes&&S.profes.length?S.profes:[]); if(!L.length&&!CLOUD) L=profesLS();
   const p=L.find(x=>c1xNom(x).toLowerCase()===n)||L.find(x=>String(x.nombre||'').toLowerCase()===n); return p&&p.foto||null }
 function c1xBau(m,mio,prim,yo){ if(!prim) return '';
@@ -6951,7 +6973,7 @@ const profeNom=s=>{ const p=s&&profeDe(s.rutinaProfe); return p?p.nombre:PROFE }
 const profeGym=s=>(s&&profeDe(s.rutinaProfe))||x42Dueno();
 /* con quién chatea el socio: el último profe que le escribió, si no el de su rutina, si no el dueño */
 function profeChat(){ const s=me(); let m=null; try{ const k=chK(s); m=MSGS.filter(x=>x.k===k&&x.de==='profe').pop() }catch(e){}
-  if(m&&m.autor){ const n=c1xAutor(m).replace(/^prof\.?\s*/i,'').trim(); return {nombre:n||PROFE,foto:c1xFoto(m.autor)} }
+  if(m&&m.autor){ const n=c1xAutor(m).replace(/^prof(?:\.|esora?)?\s+/i,'').trim(); return {nombre:n||PROFE,foto:c1xFoto(m.autor)} }
   return profeGym(s) }
 /* Inicio: el que solo hace funcional ve sus días y la próxima clase */
 function x42FunCard(){ const d=c2FunDias(), hoy=TODAY.getDay(); let k=1; while(k<8&&!d.includes((hoy+k)%7)) k++;
@@ -7325,7 +7347,28 @@ function chRecOndaEmpezar(c){ try{ const AC=window.AudioContext||window.webkitAu
       c.raf=requestAnimationFrame(f) }; c.raf=requestAnimationFrame(f) }catch(e){} }
 function chRecOndaParar(c){ try{ cancelAnimationFrame(c.raf) }catch(x){} try{ c.ac&&c.ac.close() }catch(x){} }
 /* grabar */
-let CHREC=null, chPermisoAudio=false;
+let CHREC=null, chPermisoAudio=false, CHHOLD=null, chHoldT=0;
+const ICO_LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+function chLockQuitar(){ const l=document.getElementById('chlock'); if(l) l.remove() }
+function chLockPintar(){ const h=CHHOLD; if(!h||!CHREC) return chLockQuitar(); let l=document.getElementById('chlock');
+  if(!l){ document.body.insertAdjacentHTML('beforeend',`<div class="chlock" id="chlock" aria-hidden="true">${ICO_LOCK}<span class="chlkf">⌃</span></div>`); l=document.getElementById('chlock') }
+  const r=h.b.getBoundingClientRect(); l.style.left=(r.left+r.width/2-22)+'px'; l.style.top=(r.top-116)+'px' }
+/* bloquear: sigue grabando sin apretar, con el tacho y el botón de mandar */
+function chHoldLock(callado){ CHHOLD=null; chLockQuitar(); if(!callado) try{navigator.vibrate&&navigator.vibrate(20)}catch(x){} chRecPintar() }
+document.addEventListener('pointerdown',e=>{ const b=e.target.closest&&e.target.closest('.chsend.mic'); if(!b||e.button>0||CHREC||CHHOLD||chPermisoAudio) return;
+  e.preventDefault(); chHoldT=Date.now(); try{ b.setPointerCapture(e.pointerId) }catch(x){}
+  const h=CHHOLD={id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now(),b,up:false};
+  chRecEmpezar(b.form).then(()=>{ if(CHHOLD!==h) return; if(!CHREC){ CHHOLD=null; chLockQuitar(); return }
+    if(h.up) chHoldLock(true); else chRecPintar() }) },true);
+document.addEventListener('pointermove',e=>{ const h=CHHOLD; if(!h||e.pointerId!==h.id||!CHREC) return;
+  const dx=e.clientX-h.x, dy=e.clientY-h.y, l=document.getElementById('chlock'), t=document.querySelector('#chrec .chrech');
+  if(l) l.style.transform='translateY('+Math.max(-50,Math.min(0,dy))*.6+'px)'; if(t) t.style.transform='translateX('+Math.max(-90,Math.min(0,dx))+'px)';
+  if(dy<-70) return chHoldLock();
+  if(dx<-120){ CHHOLD=null; chLockQuitar(); try{navigator.vibrate&&navigator.vibrate([12,40,12])}catch(x){} chRecParar(false) } },true);
+const chHoldFin=e=>{ const h=CHHOLD; if(!h||e.pointerId!==h.id) return; h.up=true; chHoldT=Date.now(); if(!CHREC) return;
+  if(e.type==='pointercancel'||Date.now()-h.t<350) return chHoldLock(true);
+  CHHOLD=null; chLockQuitar(); chRecParar(true) };
+document.addEventListener('pointerup',chHoldFin,true); document.addEventListener('pointercancel',chHoldFin,true);
 async function chRecEmpezar(form){ if(CHREC||chPermisoAudio||!form) return;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){ toast('Este navegador no permite grabar audio'); return }
   const k=form.id==='chatf'?chK(me()):S.chSel; if(!k) return;
@@ -7342,10 +7385,11 @@ async function chRecEmpezar(form){ if(CHREC||chPermisoAudio||!form) return;
   try{rec.start(250)}catch(e){CHREC=null;st.getTracks().forEach(t=>t.stop());toast('No se pudo empezar a grabar');return} chRecPintar(); CHREC.iv=setInterval(chRecPintar,200); chRecOndaEmpezar(CHREC); try{ prEstado('audio') }catch(x){} try{navigator.vibrate&&navigator.vibrate(15)}catch(x){} }
 function chRecPintar(){ if(!CHREC) return; const f=document.getElementById(CHREC.form); if(!f||CHREC.k!==chKAct()) return chRecParar(false);
   let o=document.getElementById('chrec');
-  if(!o){ document.body.insertAdjacentHTML('beforeend',`<div class="chrec" id="chrec" role="status" aria-label="Grabando audio"><button type="button" class="chrecx" aria-label="Borrar audio">${ICO_TRASH}</button><span class="chrecdot" aria-hidden="true"></span><span class="chrect num">0:00</span><span class="chrecw" aria-hidden="true">${'<i></i>'.repeat(34)}</span><button type="button" class="chrecok" aria-label="Enviar audio">${ICO_SEND}</button></div>`); o=document.getElementById('chrec') }
+  if(!o){ document.body.insertAdjacentHTML('beforeend',`<div class="chrec" id="chrec" role="status" aria-label="Grabando audio"><button type="button" class="chrecx" aria-label="Borrar audio">${ICO_TRASH}</button><span class="chrecdot" aria-hidden="true"></span><span class="chrect num">0:00</span><span class="chrecw" aria-hidden="true">${'<i></i>'.repeat(34)}</span><span class="chrech" aria-hidden="true">‹ Deslizá para cancelar</span><button type="button" class="chrecok" aria-label="Enviar audio">${ICO_SEND}</button></div>`); o=document.getElementById('chrec') }
   const r=f.getBoundingClientRect(); o.style.left=r.left+'px'; o.style.top=r.top+'px'; o.style.width=r.width+'px'; o.style.height=r.height+'px';
+  o.classList.toggle('hold',!!CHHOLD); chLockPintar();
   const sg=Math.floor((Date.now()-CHREC.t0)/1000); o.querySelector('.chrect').textContent=chDur(sg); if(sg>=300){ toast('Llegaste a 5 minutos: se manda el audio'); chRecParar(true) } }
-function chRecParar(enviar){ const c=CHREC; if(!c) return; CHREC=null; clearInterval(c.iv); chRecOndaParar(c); try{ prEstado(null) }catch(x){}
+function chRecParar(enviar){ const c=CHREC; if(!c) return; CHREC=null; CHHOLD=null; chLockQuitar(); clearInterval(c.iv); chRecOndaParar(c); try{ prEstado(null) }catch(x){}
   const o=document.getElementById('chrec'); if(o){ o.classList.add('fuera'); setTimeout(()=>o.remove(),200) }
   const secs=Math.max(1,Math.round((Date.now()-c.t0)/1000));
   c.rec.onstop=()=>{ c.st.getTracks().forEach(t=>t.stop()); try{ if(navigator.audioSession) navigator.audioSession.type='playback' }catch(x){} if(!enviar) return;
@@ -7353,12 +7397,18 @@ function chRecParar(enviar){ const c=CHREC; if(!c) return; CHREC=null; clearInte
     if(blob.size<600){ toast('El audio quedó vacío. Probá de nuevo.'); return }
     chEnviarMedia(new File([blob],'audio.'+ext,{type}),c.k,c.yo,'',{blob,type,ext,t:'aud',d:secs,env:c.lv&&c.lv.length>4?c.lv.slice():null}) };
   try{ c.rec.state!=='inactive'?c.rec.stop():c.rec.onstop() }catch(e){ c.st.getTracks().forEach(t=>t.stop()) } }
-document.addEventListener('click',e=>{ const b=e.target.closest('.chsend.mic'); if(b){ e.preventDefault(); e.stopPropagation(); chRecEmpezar(b.form); return }
+document.addEventListener('click',e=>{ const b=e.target.closest('.chsend.mic'); if(b){ e.preventDefault(); e.stopPropagation(); if(Date.now()-chHoldT<900) return; chRecEmpezar(b.form); return }
   if(e.target.closest('.chrecx')){ e.stopPropagation(); return chRecParar(false) }
   if(e.target.closest('.chrecok')){ e.stopPropagation(); return chRecParar(true) } },true);
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&CHREC){ e.stopImmediatePropagation(); chRecParar(false) } },true);
 addEventListener('resize',()=>{ if(CHREC) chRecPintar() });
 addEventListener('pagehide',()=>chRecParar(false));
+/* v86 · app, no página: en el celu no se agranda con dos dedos ni con doble toque, y mantener apretado no abre el menú del navegador */
+(()=>{ const tactil=matchMedia('(hover:none) and (pointer:coarse)'); const libre=t=>t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"],.cpv');
+  ['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+  document.addEventListener('touchmove',e=>{ if(e.touches&&e.touches.length>1&&!(e.target.closest&&e.target.closest('.hsbox,.hsed,.hscv,.fcvp,.gnlb,[data-zoom]'))) e.preventDefault() },{passive:false});
+  document.addEventListener('contextmenu',e=>{ if(tactil.matches&&!libre(e.target)) e.preventDefault() });
+  document.addEventListener('dragstart',e=>{ if(e.target&&e.target.tagName==='IMG') e.preventDefault() }); })();
 /* lote 45 · novedad completa */
 function gn45Abrir(id){ const n=GNOV.find(x=>String(x.id)===String(id)); if(!n) return; gnMarcarVistas([n]);
   const v=document.getElementById('gnver'); if(v) v.remove(); const back=document.activeElement, falta=gnFaltan(n.fecha);
@@ -7467,7 +7517,7 @@ function y47Banner(s){ if(!s||!s.baja||!s.plan||esFam(s)) return '';
 function y47Reactivar(s){ const L=(s.pausas||[]).slice(); for(let n=y47Num(s.baja);n<Y*12+M;n++){ const k=Math.floor(n/12)+'-'+(n%12); if(!L.includes(k)) L.push(k) } s.pausas=L; s.baja=null }
 document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-y47ir],[data-y47bz],[data-y47baja],[data-y47rea]'); if(!t) return;
   e.preventDefault(); e.stopImmediatePropagation(); const d=t.dataset, P1=PROFE.split(' ')[0];
-  if(d.y47ir){ S.selMonth=M; if(S.tab==='cuotas') render(); else goTab('cuotas'); setTimeout(()=>{ const c=document.getElementById('y47'); if(c){ c.scrollIntoView({block:'start',behavior:reduceMotion?'auto':'smooth'}); c.classList.remove('y47flash'); void c.offsetWidth; c.classList.add('y47flash') } },reduceMotion?30:380); return }
+  if(d.y47ir){ S.selMonth=M; S.y47ver=true; if(S.tab!=='cuotas'){ S.tab='cuotas'; S.forceTop=true } render(); setTimeout(()=>{ const c=document.getElementById('y47'); if(c){ c.scrollIntoView({block:'start',behavior:reduceMotion?'auto':'smooth'}); c.classList.remove('y47flash'); void c.offsetWidth; c.classList.add('y47flash') } },reduceMotion?30:380); return }
   if(d.y47bz){ const box=t.closest('.y46'); if(box) y46Panel(box,'y47conf'); return }
   if(d.y47rea){ return y46Profe('profe_baja',{p_on:false},s=>{ y47Reactivar(s) },'Cuota reactivada') }
   if(d.y47baja!=null){ const on=d.y47baja==='1';
@@ -8058,7 +8108,7 @@ async function sugEnviar(txt){ txt=String(txt||'').trim(); if(txt.length<3){toas
   try{ const r=await sb.rpc('enviar_sugerencia',{p_texto:txt}); if(r.error) throw r.error; return true }catch(e){ toast(errTxt(e)||'No se pudo mandar. Probá de nuevo.'); return false } }
 const CHIPS=[['💪','¿Me podés cambiar la rutina?'],['🤕','Tengo una molestia, ¿qué hago?'],['📅','Hoy no voy a poder ir'],['💳','Tengo una consulta sobre la cuota'],['🥗','¿Me das un consejo de alimentación?']];
 const ICO_CHAT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.9-.9L3 20.5l1.6-4.4A8.2 8.2 0 0 1 3 11.5 8.6 8.6 0 0 1 12 3a8.6 8.6 0 0 1 9 8.5z"/><path d="M8 10.5h.01M12 10.5h.01M16 10.5h.01" stroke-width="2.8"/></svg>';
-function chatSocioUI(modo){ const k=chK(me()), L=MSGS.filter(m=>m.k===k).map(m=>Object.assign({},m,{nuevo:false})), pn=c1xCab(L).n.replace(/^prof\.?\s*/i,'').split(' ')[0], dr=S.chatDraft||'';
+function chatSocioUI(modo){ const k=chK(me()), L=MSGS.filter(m=>m.k===k).map(m=>Object.assign({},m,{nuevo:false})), pn=c1xCab(L).n.replace(/^prof(?:\.|esora?)?\s+/i,'').split(' ')[0], dr=S.chatDraft||'';
   setTimeout(()=>{if(chKAct()===k&&$('#chatlist')?.dataset.abajo!=='0'){chAbajo();chMarcarLeido(k,'socio')}},30);
   return `<div class="chwrap ${modo}">
   <div class="chtop">${modo==='full'?`<button class="back" data-tab="${S.chBack||'inicio'}" aria-label="Volver">‹</button>`:'<span class="chgrab" aria-hidden="true"></span>'}
