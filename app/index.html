@@ -2677,6 +2677,38 @@ html.ui43-panel .ui43-sidebar button:focus-visible{outline:2px solid var(--teal)
 
 /* UI43-CSS-END */
 
+/* v90 · Pagos: pagaron la cuota y comparación de meses */
+.pgc .pgcmes{font-size:13px}
+.pgcres{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px}
+.pgcbig,.pgcdelta{padding:14px 16px;border-radius:16px;background:var(--sunk);border:1px solid var(--line);display:flex;flex-direction:column;gap:4px;min-width:0}
+.pgcbig b{font-size:34px;line-height:1;font-weight:800}
+.pgcbig span,.pgcdelta span{font-size:13px;color:var(--muted);font-weight:600}
+.pgcbig small,.pgcdelta small{font-size:12px;color:var(--muted)}
+.pgcbar{height:8px;border-radius:999px;background:var(--future);overflow:hidden;margin-top:6px}
+.pgcbar i{display:block;height:100%;border-radius:inherit;background:var(--grad);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.pgcdelta b{font-size:22px;line-height:1.1;font-weight:800;color:var(--muted)}
+.pgcdelta.sube b{color:var(--ok,#24C9A7)}.pgcdelta.baja b{color:var(--bad,#ef4444)}
+.pgchart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;height:150px;margin-top:4px}
+.pgcol{position:relative;border:0;background:transparent;padding:0;cursor:pointer;border-radius:12px;color:var(--ink);font:inherit}
+.pgcol i{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(34px,70%);height:calc((100% - 46px)*var(--h));min-height:4px;border-radius:8px 8px 4px 4px;background:var(--grad);opacity:.45;transition:opacity .2s,height .6s cubic-bezier(.2,1.2,.3,1)}
+.pgcol span{position:absolute;left:0;right:0;bottom:calc(26px + (100% - 46px)*var(--h));text-align:center;font-size:12px;font-weight:800}
+.pgcol small{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:11.5px;line-height:18px;color:var(--muted);font-weight:600;text-transform:capitalize}
+.pgcol:hover i{opacity:.7}
+.pgcol.on i{opacity:1;box-shadow:0 0 0 2px var(--teal,#24C9A7),0 8px 20px -8px rgba(36,201,167,.5)}
+.pgcol.on small{color:var(--ink)}
+.pgcol:focus-visible{outline:2px solid var(--teal,#24C9A7);outline-offset:2px}
+@media (max-width:600px){.pgcres{grid-template-columns:1fr}.pgchart{gap:4px}}
+/* v90 · rutina: días completados de la semana, tachados con una línea que se dibuja una sola vez */
+.days button.rdok{overflow:hidden}
+.days button .rdnm{position:relative;display:inline-block}
+.days button.rdok .rdnm{opacity:.72}
+.days button.rdok .rdnm::after{content:'';position:absolute;left:-2px;right:-2px;top:55%;height:2px;border-radius:2px;background:var(--accent);transform-origin:left center}
+.days button.rdok.rdnew .rdnm::after{animation:rdTacha .55s cubic-bezier(.65,0,.35,1) .2s both}
+.days button.rdok.rdnew::before{content:'';position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);transform:translateX(-110%);animation:rdBrillo .9s ease .35s both;pointer-events:none}
+@keyframes rdTacha{from{transform:scaleX(0)}}
+@keyframes rdBrillo{to{transform:translateX(110%)}}
+@media (prefers-reduced-motion:reduce){.days button.rdok.rdnew .rdnm::after,.days button.rdok.rdnew::before{animation:none}.days button.rdok.rdnew::before{display:none}}
+
 /* v88 · horarios: todas las barras con gente se ven, un poco más finas */
 .hrsb i{max-width:22px;border-radius:7px 7px 4px 4px}
 .hrsb:not(.hay) i{height:3px;min-height:3px;opacity:.55;border-radius:3px;animation:none}
@@ -3374,7 +3406,7 @@ const deuda=s=>s.plan?MES.reduce((n,_,i)=>n+(mesEstado(s,i)==='owed'?1:0),0):0;
 
 function toastTipo(m){ m=String(m||'');
   if(/^(poné|pone|no se|no |falta|elegí|elegi|completá|escrib|revis|solo |error|ese |esa |ya hay|tenés que|tiene que|primero|probá|el dni|ingres|cargá|agregá|ojo)/i.test(m)) return 'warn';
-  if(/guardad|listo|lista|✓|registrad|enviad|borrad|quitad|agregad|actualizad|anulad|en marcha|copiad|aprobad|publicad|cargad|hecho|mandad|descartad|reactivad|pausad|activad|cambiad|¡/i.test(m)) return 'ok';
+  if(/guardad|finalizad|completad|terminad|entrenaste|listo|lista|✓|registrad|enviad|borrad|quitad|agregad|actualizad|anulad|en marcha|copiad|aprobad|publicad|cargad|hecho|mandad|descartad|reactivad|pausad|activad|cambiad|¡/i.test(m)) return 'ok';
   return 'info' }
 const TOAST_ICO={ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 6.5v7"/><path d="M12 17.6v.1"/></svg>',
@@ -4307,12 +4339,12 @@ function screenRutina(){
     ${s.funcional?c2FunVacio():empty(ICONS.rutina,'Todavía no tenés rutina',PROFE+' te la arma desde el panel del gimnasio. Apenas la cargue, te aparece acá con cada ejercicio animado.')}`;
   if(S.day>=R.length) S.day=0;
   const r=R[S.day]; const n=r.ex.length; const d=[...S.done].filter(k=>k.startsWith(S.day+'-')).length;
-  const hechos=new Set(R.map((x,i)=>rdHecho(R,i)?i:-1).filter(i=>i>=0)), rdNuevo=new Set(S.rdVisto?[...hechos].filter(i=>!S.rdVisto.has(i)):[]); S.rdVisto=hechos;
+  const hechos=new Set(R.map((x,i)=>rdListo(R,i)?i:-1).filter(i=>i>=0)), rdNuevo=new Set(S.rdVisto?[...hechos].filter(i=>!S.rdVisto.has(i)):[]); S.rdVisto=hechos;
   const W=n?Math.round(d/n*100):0, W0=S.progW&&S.progW[S.day]!=null?S.progW[S.day]:W; S.progW=Object.assign(S.progW||{},{[S.day]:W});
   const fin=rfinHoy(), puedeFin=d>=1&&d<n&&!fin;
   if(W0!==W) requestAnimationFrame(()=>requestAnimationFrame(()=>{ const i=document.querySelector('#scr-rutina .prog.ola i'); if(i) i.style.width=W+'%'; const t=document.querySelector('#scr-rutina .prog.ola .ptx-on'); if(t) t.style.clipPath='inset(0 '+(100-W)+'% 0 0)' }));
   return `${timerCard()}<div class="rhead"><div><h2>Tu rutina</h2><p class="h2sub2">Armada por ${esc(profeNom(s))}</p></div></div>
-  ${R.length>1?`<div class="days hscroll" role="group" aria-label="Día">${R.map((x,i)=>`<button data-day="${i}" aria-pressed="${i===S.day}" class="${rdHecho(R,i)?'rdok':''} ${rdNuevo.has(i)?'rdnew':''}">${rdHecho(R,i)?'<b class="rdtic" aria-label="completo">✓</b>':''}${esc(x.d)}<small>${esc(x.t||'')}</small></button>`).join('')}</div>`:''}
+  ${R.length>1?`<div class="days hscroll" role="group" aria-label="Día">${R.map((x,i)=>`<button data-day="${i}" aria-pressed="${i===S.day}" class="${rdListo(R,i)?'rdok':''} ${rdNuevo.has(i)?'rdnew':''}">${rdListo(R,i)?'<b class="rdtic" aria-label="completo">✓</b>':''}<span class="rdnm">${esc(x.d)}</span><small>${esc(x.t||'')}</small></button>`).join('')}</div>`:''}
   <div class="prog2"><div class="prog ola" role="progressbar" aria-label="Ejercicios hechos" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${d}" aria-valuetext="${d} de ${n} ejercicios"><i style="width:${W0}%"></i><b class="ptx num" aria-hidden="true">${d} de ${n} ${n===1?'ejercicio':'ejercicios'}</b><b class="ptx ptx-on num" aria-hidden="true" style="clip-path:inset(0 ${100-W0}% 0 0)">${d} de ${n} ${n===1?'ejercicio':'ejercicios'}</b></div>
     <button type="button" class="rfin" data-rfin ${puedeFin?'':'tabindex="-1" aria-hidden="true" style="visibility:hidden"'}>Finalizar</button></div>
   <div class="exlist">${r.ex.map((e,i)=>{const k=S.day+'-'+i;const on=S.done.has(k); const RN=runOf(e); if(RN) return runCard(RN,k,on);
@@ -4878,11 +4910,12 @@ function rfinConfirmar(){ const s=me(); if(!s) return; const R=rutinaVigente(s),
   dl.querySelector('[data-rfin-no]').onclick=cerrar;
   dl.querySelector('[data-rfin-ok]').onclick=()=>{ const ms=TCB.sesT0?Date.now()-TCB.sesT0:0; TCB.sesT0=0; if(ms>0) try{ rsAgregar(ms) }catch(x){}
     try{ localStorage.setItem('tc-rfin-'+s.dni,JSON.stringify({fecha:iso(TODAY),day:S.day,h:d,n})) }catch(x){}
+    try{ const L=rdFinSem().filter(x=>x!==S.day); L.push(S.day); tcbLS('tc-rfsem-'+s.dni,{sem:rdSemana(),d:L}) }catch(x){}
     try{ tcbGuardar(true) }catch(x){} cerrar(); render(true); toast(ms>60000?'Rutina finalizada · entrenaste '+tcbDur(ms):'Rutina finalizada: '+d+' de '+n+' ejercicios') };
   dl.onclose=()=>dl.remove(); document.body.append(dl); dl.showModal() }
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-rfin]')){ e.preventDefault(); e.stopImmediatePropagation(); return rfinConfirmar() }
-  if(e.target.closest('[data-rfin-seguir]')){ e.preventDefault(); e.stopImmediatePropagation(); const s=me(); if(s) try{ localStorage.removeItem('tc-rfin-'+s.dni) }catch(x){} render(true) }
+  if(e.target.closest('[data-rfin-seguir]')){ e.preventDefault(); e.stopImmediatePropagation(); const s=me(); if(s) try{ localStorage.removeItem('tc-rfin-'+s.dni); tcbLS('tc-rfsem-'+s.dni,{sem:rdSemana(),d:rdFinSem().filter(x=>x!==S.day)}) }catch(x){} render(true) }
   const fz=e.target.closest('[data-fz-op]'); if(fz){ e.preventDefault(); e.stopImmediatePropagation(); const s=me(); if(!s) return;
     try{ localStorage.setItem('tc-personaje-'+s.dni,fz.dataset.fzOp) }catch(x){} FZC=null; render(true); toast(fz.dataset.fzOp==='m'?'Listo: tu personaje es una mujer':'Listo: tu personaje es un hombre') } },true);
 
@@ -5517,6 +5550,23 @@ function panelPagosLista(socios){
   historial.sort((a,b)=>y47Num(b.periodo)-y47Num(a.periodo)||a.socio.name.localeCompare(b.socio.name,'es'));
   return {solicitudes,historial};
 }
+/* v90 · cuántos socios pagaron la cuota cada mes */
+function pgcCuenta(historial,k){ return new Set(historial.filter(x=>x.periodo===k).map(x=>x.socio.dni)).size }
+function pgcTotal(socios,k){ const [y,m]=k.split('-').map(Number); if(y!==Y) return null;
+  return socios.filter(x=>x.plan&&!esFam(x)&&x.aprobado!==false&&!y47Baja(x,m)&&!y46Pausa(x,m)).length }
+function pgcHtml(socios,historial,periodo){ const n0=y47Num(periodo), key=n=>Math.floor(n/12)+'-'+(n%12);
+  const meses=[]; for(let n=n0-5;n<=n0;n++) meses.push(key(n));
+  const cuentas=meses.map(k=>pgcCuenta(historial,k)), c=cuentas[5], prev=cuentas[4], tot=pgcTotal(socios,periodo), max=Math.max(1,...cuentas);
+  const mesNom=k=>MES[+k.split('-')[1]], dif=c-prev, pct=tot?Math.min(100,Math.round(c/tot*100)):0;
+  const cobrado=k=>historial.filter(x=>x.periodo===k).reduce((a,x)=>a+(Number(x.pago.monto)||0),0);
+  return `<section class="panel pago-bloque pgc"><div class="panelhead"><h2>Pagaron la cuota</h2><span class="muted pgcmes">${panelPagoMes(periodo)}</span></div>
+    <div class="pgcres"><div class="pgcbig"><b class="num">${c}</b><span>${c===1?'socio pagó':'socios pagaron'}${tot!=null?' de '+tot:''}</span>
+      ${tot?`<div class="pgcbar" role="progressbar" aria-label="Socios que pagaron" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${c}"><i style="width:${pct}%"></i></div><small>${pct}% de los socios con cuota${tot-c>0?' · faltan '+(tot-c):' · ¡todos al día!'}</small>`:''}</div>
+      <div class="pgcdelta ${dif>0?'sube':dif<0?'baja':''}"><b class="num">${dif>0?'▲ +'+dif:dif<0?'▼ '+dif:'='}</b><span>vs ${mesNom(meses[4]).toLowerCase()}</span><small>${prev} ${prev===1?'pagó':'pagaron'} ese mes</small></div></div>
+    <div class="pgchart" role="group" aria-label="Comparación de los últimos 6 meses">${meses.map((k,i)=>`<button type="button" class="pgcol ${k===periodo?'on':''}" data-pgmes="${k}" style="--h:${cuentas[i]/max}" aria-pressed="${k===periodo}" title="${panelPagoMes(k)} · ${cuentas[i]} ${cuentas[i]===1?'pagó':'pagaron'} · ${fmt(cobrado(k))}"><span class="num">${cuentas[i]}</span><i></i><small>${mesNom(k).slice(0,3)}</small></button>`).join('')}</div></section>` }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-pgmes]'); if(!b||S.ptabP!=='pagos') return;
+  e.preventDefault(); e.stopPropagation(); if(S.periodoPagos===b.dataset.pgmes) return; S.periodoPagos=b.dataset.pgmes; render(true);
+  requestAnimationFrame(()=>{ try{ document.querySelector('[data-pgmes="'+b.dataset.pgmes+'"]').focus({preventScroll:true}) }catch(x){} }) },true);
 function panelPagoMes(periodo){
   const [anio,mes]=periodo.split('-');
   return MES[Number(mes)]+' '+anio;
@@ -5655,6 +5705,7 @@ function renderPagos(){
   const pagos=historial.filter(x=>x.periodo===periodo).sort(orden==='nombre'?(a,b)=>a.socio.name.localeCompare(b.socio.name,'es'):orden==='importe'?(a,b)=>(Number(b.pago.monto)||0)-(Number(a.pago.monto)||0):orden==='antiguos'?(a,b)=>fechaPago(a)-fechaPago(b)||a.socio.name.localeCompare(b.socio.name,'es'):(a,b)=>fechaPago(b)-fechaPago(a)||a.socio.name.localeCompare(b.socio.name,'es'));
   $('#app').innerHTML=`<div class="owner">${proBar()}<div class="panel-pagos">
     ${solicitudes.length?`<p class="pago-ayuda sol-aviso">Tenés <b>${solicitudes.length} aviso${solicitudes.length===1?'':'s'} de pago</b> para confirmar. <button type="button" class="mini" data-ui43go="solicitudes">Ir a Solicitudes</button></p>`:''}
+    ${pgcHtml(socios,historial,periodo)}
     <section class="panel pago-bloque">
       <div class="panelhead"><h2>Pagos registrados</h2><strong>${fmt(pagos.reduce((n,x)=>n+(Number(x.pago.monto)||0),0))}</strong></div>
       <div class="pago-orden"><label>Mes<select class="inp sm" id="pago-periodo">${periodos.map(k=>`<option value="${k}" ${k===periodo?'selected':''}>${panelPagoMes(k)}</option>`).join('')}</select></label>
@@ -6151,6 +6202,7 @@ function screenPendiente(logo){
 /* ---------- Novedades del panel: se muestran una sola vez después de cada actualización ----------
    Al publicar una versión nueva del panel, agregá arriba su entrada con el número que va a tener. */
 const NOVEDADES=[
+  {v:'1.1.77',t:'Cuántos pagaron, mes a mes',items:[['💳','En Pagos ves cuántos socios pagaron la cuota del mes, cuántos faltan y la diferencia con el mes anterior.'],['📊','Compará los últimos 6 meses: tocá una barra para ver ese mes.'],['✅','En la app, los días de la rutina que completás quedan tachados toda la semana.']]},
   {v:'1.1.76',t:'Avisos más prolijos',items:[['🔔','Los avisos y las confirmaciones ahora son parte del panel, ya no la ventanita de Windows.'],['📊','En «Horarios con más gente» se ven todas las barras.'],['⬇️','La actualización está en el menú de la izquierda, y siempre te lleva directo a la última versión.']]},
   {v:'1.1.75',t:'Audios como en WhatsApp y letra nueva',items:[['🎤','Mantené apretado el micrófono para grabar y soltá para mandar. Deslizá para arriba y queda grabando solo; a la izquierda, se cancela.'],['📱','La app ya no se agranda ni selecciona texto sin querer: se siente como una app.'],['🔤','Letra nueva, más linda y fácil de leer.'],['💳','«Pausar o dar de baja mi cuota» está en Inicio, en tu cuota.']]},
   {v:'1.1.74',t:'Vuelve el temporizador',items:[['⏳','Volvió el temporizador al lado del cronómetro.'],['⏱','Tocá «Descanso» en un ejercicio y el temporizador arranca solo con ese tiempo.'],['📊','La barra de tu rutina te dice cuántos ejercicios hiciste de los que te tocan.']]},
@@ -6978,6 +7030,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){actualiza
 window.addEventListener('pageshow',()=>actualizarDia());
 setInterval(()=>{if(!document.hidden)actualizarDia()},15000);
 function rdSemana(){ const l=new Date(TODAY); l.setDate(TODAY.getDate()-((TODAY.getDay()+6)%7)); return iso(l) }
+function rdFinSem(){ const dni=S.user&&S.user.dni, o=dni&&tcbLS('tc-rfsem-'+dni); return o&&o.sem===rdSemana()&&Array.isArray(o.d)?o.d:[] }
+function rdListo(R,i){ return rdHecho(R,i)||rdFinSem().includes(i) }
 function rdHecho(R,i){ const d=R&&R[i]; if(!d||!d.ex||!d.ex.length) return false; for(let j=0;j<d.ex.length;j++) if(!S.done.has(i+'-'+j)) return false; return true }
 function rsLista(){ const dni=S.user&&S.user.dni; return dni?(tcbLS('tc-ses-'+dni)||[]):[] }
 function rsAgregar(ms){ const dni=S.user&&S.user.dni; if(!dni) return; const s=me(), R=rutinaVigente(s), dia=R&&R[S.day]?R[S.day].d:'';
