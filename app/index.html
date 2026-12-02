@@ -2676,6 +2676,41 @@ html.ui43-panel .ui43-sidebar button:focus-visible{outline:2px solid var(--teal)
 @media(max-width:760px){html.ui43-panel .ui43-content .ui43-sociostable tr.rowlink>td{border:0;border-radius:0;box-shadow:none}}
 
 /* UI43-CSS-END */
+/* v94 · horarios de la semana */
+.horarios .hsem .hrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:baseline;padding:10px 2px;background:none;border:0;border-top:1px solid var(--line);font-size:13px;animation:none}
+.horarios .hsem .hrow b{white-space:nowrap}
+.horarios .hsem .hrow span{text-align:right;line-height:1.5}
+.horarios .hsem .hrow u{text-decoration:none;white-space:nowrap}
+
+/* v92 · horarios del gimnasio en el panel */
+.hrz .hrzm{margin:0;max-width:none;min-height:2.9em;line-height:1.45}
+.hrz .hrzm.mal{color:var(--bad,#ef4444);font-weight:700}
+.hrzl{display:flex;flex-direction:column;gap:8px}
+.hrzd{display:grid;grid-template-columns:132px minmax(0,1fr) 74px;align-items:center;gap:10px;min-height:60px;padding:8px 10px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.hrzsw{display:flex;align-items:center;gap:10px;padding:8px 0;border:0;background:none;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;text-align:left}
+.hrzsw i{position:relative;flex:none;width:38px;height:22px;border-radius:999px;background:var(--future,#334155);border:1px solid var(--line);transition:background-color .25s}
+.hrzsw i::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .28s cubic-bezier(.2,1.2,.3,1)}
+.hrzd.on .hrzsw{color:var(--ink)}.hrzd.on .hrzsw i{background:var(--teal,#24C9A7)}.hrzd.on .hrzsw i::after{transform:translateX(16px)}
+.hrzf{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.hrzt{display:inline-flex;align-items:center;gap:4px;height:42px;padding:0 2px 0 9px;border-radius:11px;background:var(--sunk);border:1px solid var(--line);transition:border-color .2s}
+.hrzt:focus-within{border-color:var(--teal,#24C9A7)}
+.hrzt.mal{border-color:var(--bad,#ef4444)}
+.hrzt input{width:auto;min-width:0;padding:0;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color-scheme:dark}
+[data-theme="light"] .hrzt input{color-scheme:light}
+.hrzt input::-webkit-calendar-picker-indicator{width:13px;height:13px;margin:0 0 0 3px;padding:0;opacity:.55;cursor:pointer}
+.hrzt em{font-style:normal;font-size:13px;color:var(--muted)}
+.hrzt button{display:inline-flex;align-items:center;justify-content:center;flex:none;padding:0;width:28px;height:34px;border:0;border-radius:9px;background:none;color:var(--muted);font-size:18px;line-height:1;cursor:pointer}
+.hrzt button:hover{color:var(--bad,#ef4444)}
+.hrzadd{height:42px;padding:0 12px;border-radius:11px;border:1px dashed var(--line);background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:color .2s,border-color .2s}
+.hrzadd:hover{color:var(--ink);border-color:var(--teal,#24C9A7)}
+.hrzc{font-size:13px;color:var(--muted)}
+.hrzcp{height:36px;width:74px;padding:0;border-radius:10px;border:1px solid var(--line);background:var(--sunk);color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:color .2s,border-color .2s,background-color .2s}
+.hrzcp:hover{color:var(--ink)}.hrzcp.pg{border-color:var(--teal,#24C9A7);color:var(--ink)}.hrzcp.src{background:var(--teal,#24C9A7);border-color:var(--teal,#24C9A7);color:#05231c}
+.hrzsw:focus-visible,.hrzt button:focus-visible,.hrzadd:focus-visible,.hrzcp:focus-visible{outline:2px solid var(--teal,#24C9A7);outline-offset:2px;border-radius:10px}
+@media (min-width:701px){.hrzf{gap:6px}.hrzadd{padding:0 9px}}
+.hrzd.hrzok{animation:hrzok .9s ease}
+@keyframes hrzok{0%{border-color:var(--teal,#24C9A7);box-shadow:0 0 0 3px rgba(36,201,167,.22)}}
+@media (max-width:700px){.hrzd{grid-template-columns:minmax(0,1fr) 74px}.hrzf{grid-column:1/-1;grid-row:2}.hrzt{flex:1 1 auto;justify-content:space-between}.hrzt input{font-size:16px}}
 
 /* v90 · Pagos: pagaron la cuota y comparación de meses */
 .pgc .pgcmes{font-size:13px}
@@ -3147,7 +3182,8 @@ const MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Se
 const DIAS=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
 const TODAY=new Date(); TODAY.setHours(0,0,0,0);
 const cierreEspecial=dt=>(gymInfo().cierres||[]).includes(iso(dt));
-const cerrado=dt=>dt.getDay()===0||dt.getDay()===6||cierreEspecial(dt);      /* el gimnasio no abre sábados ni domingos */
+/* cerrado: cierre especial, fin de semana que nunca se abrió, o (de hoy en adelante) un día sin horarios. Los días pasados de semana siguen contando. */
+const cerrado=dt=>{ if(cierreEspecial(dt)) return true; const w=dt.getDay(), h=horario(); return ((w===0||w===6)&&!h.x.includes(w))||(dt>=TODAY&&!h[w].length) };
 let Y=TODAY.getFullYear(), M=TODAY.getMonth(), D=TODAY.getDate();
 const fmt=n=>'$'+Math.round(n||0).toLocaleString('es-AR');
 const $=s=>document.querySelector(s);
@@ -3436,32 +3472,45 @@ const empty=(icon,title,txt,extra='')=>`<div class="empty"><div class="eico">${i
 /* ---------- Horarios del gimnasio (0 = domingo) ---------- */
 const HORARIO={1:[['08:00','11:00'],['15:00','20:00']],2:[['08:00','11:00'],['16:30','18:00'],['19:00','22:00']],3:[['08:00','11:00'],['15:00','20:00']],
   4:[['08:00','11:00'],['16:30','18:00'],['19:00','22:00']],5:[['08:00','11:00'],['15:00','20:00']],6:[],0:[]};
+/* v92 · el horario guardado desde el panel (gym_info.horarios) o, si no hay, el de arriba. x = fines de semana que alguna vez se abrieron */
+const HR_T=/^([01]\d|2[0-3]):[0-5]\d$/;
+function hrLeer(o){ if(typeof o==='string'){ try{ o=JSON.parse(o) }catch(e){ o=null } } const r={x:[]}, hay=!!o&&typeof o==='object'&&!Array.isArray(o);
+  for(let k=0;k<7;k++){ const L=hay&&Array.isArray(o[k])?o[k]:hay?[]:HORARIO[k];
+    r[k]=L.filter(f=>Array.isArray(f)&&HR_T.test(f[0])&&(HR_T.test(f[1])||f[1]==='24:00')&&f[0]<f[1]).map(f=>[f[0],f[1]]).sort((a,b)=>a[0]<b[0]?-1:1) }
+  r.x=[0,6].filter(k=>r[k].length||(hay&&Array.isArray(o.x)&&o.x.includes(k))); return r }
+let HR_MEM=null;
+function horario(){ const g=gymInfo().horarios; if(!HR_MEM||HR_MEM.g!==g) HR_MEM={g,h:hrLeer(g)}; return HR_MEM.h }
+/* la barra del día va de 7 a 23 y se estira si abren antes o cierran después (siempre múltiplo de 4 horas) */
+function hrRango(){ let a=7,b=23; const h=horario(); for(let k=0;k<7;k++) h[k].forEach(f=>{ a=Math.min(a,Math.floor(hm(f[0])/60)); b=Math.max(b,Math.ceil(hm(f[1])/60)) });
+  while((b-a)%4){ if(b<24) b++; else a-- } return [a*60,b*60] }
+const HR_PL=['domingos','lunes','martes','miércoles','jueves','viernes','sábados'];
+function hrDescanso(){ const L=[1,2,3,4,5,6,0].filter(k=>!horario()[k].length).map(k=>HR_PL[k]); return L.length?'Descanso ('+(L.length>1?L.slice(0,-1).join(', ')+' y '+L[L.length-1]:L[0])+')':'Cerrado' }
 const hm=t=>{const [a,b]=t.split(':');return +a*60+ +b};
-const hhmm=t=>t.replace(/^0/,'');
-function gymAhora(d){d=d||new Date(); const dw=d.getDay(), m=d.getHours()*60+d.getMinutes(), hoy=cerrado(d)?[]:HORARIO[dw]||[];
+const hhmm=t=>t==='24:00'?'0:00':t.replace(/^0/,'');
+function gymAhora(d){d=d||new Date(); const dw=d.getDay(), m=d.getHours()*60+d.getMinutes(), hoy=cerrado(d)?[]:horario()[dw];
   const en=hoy.find(([a,b])=>m>=hm(a)&&m<hm(b));
   if(en){const falta=hm(en[1])-m; return {abierto:true,txt:'Abierto ahora',sub:`Cierra a las ${hhmm(en[1])}`+(falta<=45?` · quedan ${falta} min`:''),pronto:falta<=45}}
   const prox=hoy.find(([a])=>hm(a)>m);
   if(prox){const falta=hm(prox[0])-m; const pausa=hoy.some(([,b])=>hm(b)<=m);
     return {abierto:false,txt:pausa?'Cerrado por ahora':'Todavía cerrado',sub:`Abre a las ${hhmm(prox[0])}`+(falta<=60?` · en ${falta} min`:''),pronto:falta<=60}}
-  for(let i=1;i<=366;i++){const siguiente=new Date(d);siguiente.setDate(d.getDate()+i);const dd=siguiente.getDay(); if(!cerrado(siguiente)&&(HORARIO[dd]||[]).length) return {abierto:false,txt:'Cerrado',sub:`Abre ${i===1?'mañana':'el '+DIAS[dd].toLowerCase()} a las ${hhmm(HORARIO[dd][0][0])}`}}
+  for(let i=1;i<=366;i++){const siguiente=new Date(d);siguiente.setDate(d.getDate()+i);const dd=siguiente.getDay(); if(!cerrado(siguiente)&&horario()[dd].length) return {abierto:false,txt:'Cerrado',sub:`Abre ${i===1?'mañana':'el '+DIAS[dd].toLowerCase()} a las ${hhmm(horario()[dd][0][0])}`}}
   return {abierto:false,txt:'Cerrado',sub:''}}
-function horariosHtml(){const d=new Date(), dw=d.getDay(), hoy=cerrado(d)?[]:HORARIO[dw]||[], g=gymAhora(d), abierta=(()=>{try{return localStorage.getItem('tc-horarios-semana')==='1'}catch(e){return false}})();
-  const I=420, F=1380, pc=m=>((Math.min(F,Math.max(I,m))-I)/(F-I)*100).toFixed(2), now=d.getHours()*60+d.getMinutes();
+function horariosHtml(){const d=new Date(), dw=d.getDay(), hoy=cerrado(d)?[]:horario()[dw], g=gymAhora(d), abierta=(()=>{try{return localStorage.getItem('tc-horarios-semana')==='1'}catch(e){return false}})();
+  const [I,F]=hrRango(), pc=m=>((Math.min(F,Math.max(I,m))-I)/(F-I)*100).toFixed(2), now=d.getHours()*60+d.getMinutes();
   const linea=hoy.length?`<div class="hline" aria-hidden="true">${hoy.map(([a,b],i)=>`<i style="left:${pc(hm(a))}%;width:${(pc(hm(b))-pc(hm(a))).toFixed(2)}%;--i:${i}" class="${now>=hm(a)&&now<hm(b)?'on':''}"></i>`).join('')}
       ${hoy.slice(1).map(([a],i)=>hm(a)-hm(hoy[i][1])>0&&hm(a)-hm(hoy[i][1])<=60?`<b class="hgap" style="left:${pc(hm(hoy[i][1]))}%;width:${(pc(hm(a))-pc(hm(hoy[i][1]))).toFixed(2)}%"></b>`:'').join('')}
-      ${now>=I&&now<=F?`<em class="hnow" style="left:${pc(now)}%"></em>`:''}</div><div class="hticks"><span>7</span><span>11</span><span>15</span><span>19</span><span>23</span></div>`:'';
-  const semana=[1,2,3,4,5,6,0].map(k=>`<div class="hrow ${k===dw?'hoy':''}"><b>${DIAS[k]}</b><span>${(HORARIO[k]||[]).length?HORARIO[k].map(([a,b])=>hhmm(a)+' a '+hhmm(b)).join(' · '):'<em>Cerrado</em>'}</span></div>`).join('');
+      ${now>=I&&now<=F?`<em class="hnow" style="left:${pc(now)}%"></em>`:''}</div><div class="hticks">${[0,1,2,3,4].map(i=>`<span>${(I+(F-I)/4*i)/60}</span>`).join('')}</div>`:'';
+  const semana=[1,2,3,4,5,6,0].map(k=>`<div class="hrow ${k===dw?'hoy':''}"><b>${DIAS[k]}</b><span>${horario()[k].length?horario()[k].map(([a,b])=>'<u>'+hhmm(a)+' a '+hhmm(b)+'</u>').join(' · '):'<em>Cerrado</em>'}</span></div>`).join('');
   return `<section class="card horarios"><div class="ttl"><b>Horarios</b><span class="hst ${g.abierto?'ok':''} ${g.pronto?'pronto':''}" id="hst"><i></i>${g.txt}</span></div>
     <p class="hhoy">Hoy ${DIAS[dw].toLowerCase()}: ${hoy.length?hoy.map(([a,b])=>`<span class="hseg">${hhmm(a)} a ${hhmm(b)}</span>`).join(''):'<span class="hseg cerr">cerrado</span>'}</p>
     <p class="hsub" id="hsub">${g.sub}</p>${linea}
-    ${hoy.some((x,i)=>i&&hm(x[0])-hm(hoy[i-1][1])===60)?'<p class="hnote">De 18 a 19 cerrado.</p>':''}
+    ${hoy.map((x,i)=>i&&hm(x[0])-hm(hoy[i-1][1])>0&&hm(x[0])-hm(hoy[i-1][1])<=60?`<p class="hnote">De ${hhmm(hoy[i-1][1]).replace(':00','')} a ${hhmm(x[0]).replace(':00','')} cerrado.</p>`:'').join('')}
     <button class="htog" id="htog" aria-expanded="${abierta}">${abierta?'Ocultar la semana':'Ver toda la semana'}<span aria-hidden="true">⌄</span></button>
     <div class="hsem ${abierta?'open':''}" id="hsem"><div>${semana}</div></div></section>`}
 setInterval(()=>{const el=document.getElementById('hst'); if(!el) return; const g=gymAhora(); const t=el.lastChild.textContent;
   if(t!==g.txt){el.lastChild.textContent=g.txt; el.className='hst '+(g.abierto?'ok ':'')+(g.pronto?'pronto':'')}
   const sb_=document.getElementById('hsub'); if(sb_&&sb_.textContent!==g.sub) sb_.textContent=g.sub;
-  const n=document.querySelector('.hnow'); if(n){const d=new Date(),m=d.getHours()*60+d.getMinutes(); n.style.left=((Math.min(1380,Math.max(420,m))-420)/960*100).toFixed(2)+'%'}},20000);
+  const n=document.querySelector('.hnow'); if(n){const d=new Date(),m=d.getHours()*60+d.getMinutes(); const [I,F]=hrRango(); n.style.left=((Math.min(F,Math.max(I,m))-I)/(F-I)*100).toFixed(2)+'%'}},20000);
 /* ---------- Tema ---------- */
 const temaGuardado=()=>{try{return localStorage.getItem('tc-tema')||'oscuro'}catch(e){return 'oscuro'}};
 const temaReal=t=>t==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):(t==='claro'?'light':'dark');
@@ -4590,7 +4639,7 @@ function screenAsist(){
   <div class="tile"><div class="k">${total?'Por semana':'En total'}</div><div class="v num">${total?(days.length/weeks).toFixed(1).replace('.',','):'0'}</div></div></div>
   <div class="calhead"><button id="prevM" aria-label="Mes anterior" ${prevOk?'':'disabled'}>‹</button><strong>${MES[m]} ${y}</strong><button id="nextM" aria-label="Mes siguiente" ${nextOk?'':'disabled'}>›</button></div>
   <div class="cal ${cdir?'slide-'+cdir:''}">${['L','M','M','J','V','S','D'].map(w=>`<span class="wd">${w}</span>`).join('')}${cells}</div>
-  <div class="legend calleg"><span><i style="background:var(--grad)"></i>Viniste</span><span><i class="lgdesc"></i>Descanso (sábados y domingos)</span></div>
+  <div class="legend calleg"><span><i style="background:var(--grad)"></i>Viniste</span><span><i class="lgdesc"></i>${hrDescanso()}</span></div>
   <p style="margin:0;font-size:13px;color:var(--muted)">${total?'Los días marcados son los que viniste al gym.':'Todavía no registraste entradas. Tocá "Vine hoy al gym" en Inicio cuando llegues.'}</p>${asHorasHtml(s,y,m,days)}`;
 }
 
@@ -6202,6 +6251,7 @@ function screenPendiente(logo){
 /* ---------- Novedades del panel: se muestran una sola vez después de cada actualización ----------
    Al publicar una versión nueva del panel, agregá arriba su entrada con el número que va a tener. */
 const NOVEDADES=[
+  {v:'1.1.78',t:'Horarios desde el panel',items:[['🕒','En Info del gimnasio editás los horarios de cada día: abrir, cerrar, agregar franjas y copiar a otros días.'],['📅','Podés abrir sábados y domingos: esos días la entrada cuenta como cualquier otro.'],['📱','Los socios ven el horario nuevo apenas guardás.']]},
   {v:'1.1.77',t:'Cuántos pagaron, mes a mes',items:[['💳','En Pagos ves cuántos socios pagaron la cuota del mes, cuántos faltan y la diferencia con el mes anterior.'],['📊','Compará los últimos 6 meses: tocá una barra para ver ese mes.'],['✅','En la app, los días de la rutina que completás quedan tachados toda la semana.']]},
   {v:'1.1.76',t:'Avisos más prolijos',items:[['🔔','Los avisos y las confirmaciones ahora son parte del panel, ya no la ventanita de Windows.'],['📊','En «Horarios con más gente» se ven todas las barras.'],['⬇️','La actualización está en el menú de la izquierda, y siempre te lleva directo a la última versión.']]},
   {v:'1.1.75',t:'Audios como en WhatsApp y letra nueva',items:[['🎤','Mantené apretado el micrófono para grabar y soltá para mandar. Deslizá para arriba y queda grabando solo; a la izquierda, se cancela.'],['📱','La app ya no se agranda ni selecciona texto sin querer: se siente como una app.'],['🔤','Letra nueva, más linda y fácil de leer.'],['💳','«Pausar o dar de baja mi cuota» está en Inicio, en tu cuota.']]},
@@ -6509,6 +6559,46 @@ document.addEventListener('input',e=>{ const t=e.target, i=t.dataset&&(t.dataset
   L[+i][t.dataset.svn!=null?'n':'d']=t.value });
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-svdia]'); if(!b) return; e.preventDefault(); const [i,d]=b.dataset.svdia.split(':').map(Number), L=svDraftIni(); if(!L[i]) return;
   const x=L[i], on=!x.dias.includes(d); x.dias=on?[...x.dias,d]:x.dias.filter(y=>y!==d); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on) });
+/* ---------- v92 · Horarios del gimnasio (gym_info.horarios) ---------- */
+const HR_MAX=4, hrCopia=()=>{ const h=horario(), r={}; for(let k=0;k<7;k++) r[k]=h[k].map(f=>f.slice()); return r };
+const hrIni=()=>S.hrDraft||(S.hrDraft=hrCopia());
+const hrNorm=d=>JSON.stringify([0,1,2,3,4,5,6].map(k=>d[k].map(f=>f.slice()).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0)));
+const hrDirty=()=>!!S.hrDraft&&hrNorm(S.hrDraft)!==hrNorm(horario());
+const hrT=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+/* primer problema del horario: {k día, i franja, j campo, t texto} */
+function hrError(d){ for(const k of SV_ORD){ const L=d[k];
+    for(let i=0;i<L.length;i++){ const [a,b]=L[i]; if(!a||!b) return {k,i,j:a?1:0,t:`${DIAS[k]}: completá las dos horas`}; if(a>=b) return {k,i,j:1,t:`${DIAS[k]}: la hora de cierre tiene que ser después de la de apertura`} }
+    for(let i=0;i<L.length;i++) for(let n=0;n<i;n++) if(L[i][0]<L[n][1]&&L[n][0]<L[i][1]) return {k,i,j:0,t:`${DIAS[k]}: hay dos franjas que se pisan`} }
+  return null }
+function hrDiaHtml(k,d){ const L=d[k], on=L.length>0, c=S.hrCopia, dia=DIAS[k].toLowerCase();
+  return `<div class="hrzd ${on?'on':''}" data-hrzd="${k}"><button type="button" class="hrzsw" role="switch" aria-checked="${on}" data-hrsw="${k}" aria-label="${DIAS[k]}: ${on?'abierto':'cerrado'}"><i aria-hidden="true"></i><b>${DIAS[k]}</b></button>
+    <div class="hrzf">${on?L.map((f,i)=>`<span class="hrzt"><input type="time" data-hrt="${k}:${i}:0" value="${esc(f[0])}" aria-label="${DIAS[k]}, abre"><em>a</em><input type="time" data-hrt="${k}:${i}:1" value="${f[1]==='24:00'?'00:00':esc(f[1])}" aria-label="${DIAS[k]}, cierra"><button type="button" data-hrdel="${k}:${i}" aria-label="Quitar esta franja del ${dia}" title="Quitar franja">×</button></span>`).join('')+(L.length<HR_MAX?`<button type="button" class="hrzadd" data-hradd="${k}" aria-label="Agregar otra franja el ${dia}">+ Franja</button>`:''):'<span class="hrzc">Cerrado todo el día</span>'}</div>
+    <button type="button" class="hrzcp ${c===k?'src':c!=null?'pg':''}" data-hrcp="${k}" aria-label="${c==null?'Copiar el horario del '+dia:c===k?'Terminar de copiar':'Pegar acá el horario del '+DIAS[c].toLowerCase()}">${c==null?'Copiar':c===k?'Listo':'Pegar'}</button></div>` }
+const HR_AYUDA='Lo que ven los socios en Gimnasio. Prendé o apagá cada día y poné sus franjas. Los días cerrados no se puede marcar entrada.';
+const hrAyuda=d=>{ const e=hrError(d); return e?{mal:true,t:e.t}:{mal:false,t:S.hrCopia!=null?`Tocá «Pegar» en los días que tengan el mismo horario que el ${DIAS[S.hrCopia].toLowerCase()}.`:HR_AYUDA} };
+function hrEditorHtml(){ if(!puedeP('gyminfo')) return ''; const d=S.hrDraft||hrCopia(), a=hrAyuda(d);
+  return `<div class="sved hrz" id="hrz"><div class="svedh"><b>Horarios</b><small class="hint hrzm ${a.mal?'mal':''}" id="hrzm" role="status">${a.t}</small></div><div class="hrzl">${SV_ORD.map(k=>hrDiaHtml(k,d)).join('')}</div></div>` }
+/* marca lo que está mal sin volver a dibujar (no se pierde el foco al escribir) */
+function hrMarcar(){ const z=$('#hrz'); if(!z) return; const d=S.hrDraft||hrCopia(), e=hrError(d), a=hrAyuda(d), m=$('#hrzm');
+  z.querySelectorAll('.hrzt.mal').forEach(x=>x.classList.remove('mal')); if(e){ const el=z.querySelector(`[data-hrt="${e.k}:${e.i}:${e.j}"]`); if(el) el.parentNode.classList.add('mal') }
+  if(m.textContent!==a.t) m.textContent=a.t; m.classList.toggle('mal',a.mal); gsUpd() }
+function hrPintar(ks,foco){ const z=$('#hrz'); if(!z) return; const d=S.hrDraft||hrCopia(); ks.forEach(k=>{ const r=z.querySelector(`[data-hrzd="${k}"]`); if(r){ const alto=r.offsetHeight; r.outerHTML=hrDiaHtml(k,d); if(!d[k].length) z.querySelector(`[data-hrzd="${k}"]`).style.minHeight=alto+'px' } });
+  hrMarcar(); const f=foco&&z.querySelector(foco); if(f) f.focus({preventScroll:true}) }
+document.addEventListener('input',e=>{ const t=e.target; if(!t.dataset||!t.dataset.hrt) return; const [k,i,j]=t.dataset.hrt.split(':').map(Number), d=hrIni(); if(!d[k][i]) return;
+  d[k][i][j]=j===1&&t.value==='00:00'?'24:00':t.value; hrMarcar() });
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-hrsw],[data-hradd],[data-hrdel],[data-hrcp]'); if(!b||!puedeP('gyminfo')) return; e.preventDefault();
+  const D_=b.dataset, d=hrIni();
+  if(D_.hrsw!=null){ const k=+D_.hrsw, V=S.hrAntes=S.hrAntes||{};
+    if(d[k].length){ V[k]=d[k]; d[k]=[] } else d[k]=(V[k]||(horario()[k].length?horario()[k]:[['09:00','13:00']])).map(f=>f.slice());
+    return hrPintar([k],`[data-hrsw="${k}"]`) }
+  if(D_.hradd!=null){ const k=+D_.hradd, fin=Math.max(0,...d[k].map(f=>f[1]?hm(f[1]):0)); if(fin>1320) return toast('Ya no queda lugar después de la última franja');
+    const a=fin+60; d[k].push([hrT(a),hrT(Math.min(a+120,1440))]); return hrPintar([k],`[data-hrt="${k}:${d[k].length-1}:0"]`) }
+  if(D_.hrdel!=null){ const [k,i]=D_.hrdel.split(':').map(Number); if(d[k].length===1) (S.hrAntes=S.hrAntes||{})[k]=d[k].slice(); d[k].splice(i,1); return hrPintar([k],d[k].length?`[data-hradd="${k}"]`:`[data-hrsw="${k}"]`) }
+  const k=+D_.hrcp, c=S.hrCopia; if(c==null) S.hrCopia=k; else if(c===k) S.hrCopia=null; else { d[k]=d[c].map(f=>f.slice()); hrPintar([k],`[data-hrcp="${k}"]`);
+    const r=document.querySelector(`[data-hrzd="${k}"]`); if(r&&!reduceMotion) r.classList.add('hrzok'); return }
+  hrPintar(SV_ORD,`[data-hrcp="${k}"]`) });
+function hrParaGuardar(){ const d=S.hrDraft, r={}; for(let k=0;k<7;k++) r[k]=d[k].map(f=>f.slice()).sort((a,b)=>a[0]<b[0]?-1:1);
+  r.x=[0,6].filter(k=>r[k].length||horario().x.includes(k)); return r }
 /* ---------- Bienvenida después de iniciar sesión (no pisa la intro: espera a que se vaya) ---------- */
 function bnvLanzar(nombre,rol,clave){ nombre=gTxt(nombre); if(!nombre) return;
   const k='tc-bnv-'+(clave||S.view); if(X42_BNV.has(k)) return; X42_BNV.add(k);
@@ -7255,7 +7345,7 @@ document.addEventListener('input',e=>{const t=e.target; if(!t||!t.matches||!t.ma
   if(reduceMotion) a.firstElementChild.innerHTML=drawSkel(ANIM[k],1);
   else{a.classList.remove('z42pop'); void a.offsetWidth; a.classList.add('z42pop')}});
 /* v42y: la info del gimnasio (y sus servicios) se guarda con el «Guardar todo» general del panel */
-function y42GymDirty(){ if(!puedeP('gyminfo')) return false; const g=gymInfo(), d=S.gymDraft||{};if(S.cierresDraft&&JSON.stringify(S.cierresDraft)!==JSON.stringify(g.cierres||[]))return true;
+function y42GymDirty(){ if(!puedeP('gyminfo')) return false; if(hrDirty()) return true; const g=gymInfo(), d=S.gymDraft||{};if(S.cierresDraft&&JSON.stringify(S.cierresDraft)!==JSON.stringify(g.cierres||[]))return true;
   if(S.cierresMotivos&&JSON.stringify(S.cierresMotivos)!==JSON.stringify(motivosDeCierre()))return true;
   if(Object.keys(d).some(k=>gTxt(d[k])!==gTxt(g[k]))) return true;
   if(S.eqDraft&&JSON.stringify(eqParaGuardar())!==JSON.stringify(eqLista().map(eqNorm))) return true;
@@ -7271,13 +7361,14 @@ async function y42GymSave(){ if(!y42GymDirty()) return true;
   if(v.instagram&&!igLink(v.instagram)) return bad('Revisá el Instagram: poné el usuario, por ejemplo @trainingclub','g_instagram');
   if(v.instagram) v.instagram='@'+igUser(v.instagram);
   if(v.maps_url&&!/^https:\/\//i.test(mapsLink({maps_url:v.maps_url}))) return bad('Ese link de Maps no sirve: copialo desde «Compartir» en Google Maps','g_maps_url');
+  if(hrDirty()){ const er=hrError(S.hrDraft); if(er){ hrMarcar(); toast(er.t); const el=document.querySelector(`[data-hrt="${er.k}:${er.i}:${er.j}"]`); if(el){ el.scrollIntoView({block:'center',behavior:reduceMotion?'auto':'smooth'}); el.focus({preventScroll:true}) } return false } v.horarios=hrParaGuardar() }
   const r=Object.assign({id:1},v,{updated_at:new Date().toISOString()}), antes={g:S.gymDraft,s:S.svDraft,G:gymInfo()};
   if(CLOUD){try{let consulta=sb.from('gym_info').update(r).eq('id',1);if(v.cierres)consulta=consulta.eq('cierres','{'+(S.cierresBase||[]).join(',')+'}').eq('motivos_cierre',JSON.stringify(S.cierresMotivosBase||{}));const fila=await q(consulta.select('*').maybeSingle());if(!fila){await cargarGym();S.cierresDraft=null;S.cierresMotivos=null;render(true);throw Error('Las fechas cambiaron. Revisá el calendario actualizado.')}GYM=fila}
     catch(e){toast('No se pudo guardar: '+errTxt(e));return false}}
   else {DB.gym=Object.assign({},DB.gym||{},r);saveDB()}
   S.cierresDraft=null;S.cierresMotivos=null;S.rkC={};S.mrkSig=null;if(CLOUD)reload(true);
   const gb=$('#gsbar'), era=!!(gb&&gb.classList.contains('on'));
-  S.gymDraft=null; S.svDraft=null; S.eqDraft=null; toast('Listo: los socios ya ven la info nueva');
+  S.gymDraft=null; S.svDraft=null; S.eqDraft=null; S.hrDraft=null; S.hrCopia=null; S.hrAntes=null; toast('Listo: los socios ya ven la info nueva');
   if(gb&&era&&!reduceMotion){ $('#gstxt').innerHTML='✓ Cambios guardados'; gb.classList.add('ok'); document.body.classList.remove('gson');
     clearTimeout(gsSave._t); gsSave._t=setTimeout(()=>{gb.classList.remove('ok'); gsUpd()},950) }
   render(true);
@@ -8331,7 +8422,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-cierre-add],[data-cierre-quitar]');if(!b||!puedeP('gyminfo'))return;
  const fechas=S.cierresDraft||gymInfo().cierres||[], f=b.dataset.cierreQuitar||$('#fecha-cierre').value;
  if(!f)return $('#fecha-cierre').focus();
- if(!b.dataset.cierreQuitar&&[0,6].includes(new Date(f+'T12:00').getDay()))return toast('Los fines de semana ya están cerrados');
+ const fd_=new Date(f+'T12:00').getDay(); if(!b.dataset.cierreQuitar&&!(S.hrDraft||horario())[fd_].length)return toast('Los '+HR_PL[fd_]+' ya están cerrados');
  if(!S.cierresDraft){
    S.cierresBase=(gymInfo().cierres||[]).slice();S.cierresMotivosBase=motivosDeCierre();
    S.cierresMotivos={...S.cierresMotivosBase};
@@ -8347,9 +8438,9 @@ function gymEditorHtml(){ const g=Object.assign({},gymInfo(),S.gymDraft||{}), v=
     ['telefono','Teléfono <span class="opc">opcional</span>','Si querés que también puedan llamar','tel',30]];
   return `<section class="panel" id="gyminfo"><div class="panelhead"><h2>Info del gimnasio</h2><span class="muted">La ven los socios en la sección Gimnasio</span></div>
   <form class="gymf" id="gymf" novalidate><div class="gymgrid">${F.map(([k,l,ph,t,mx])=>`<div class="field"><label for="g_${k}">${l}</label><input class="inp" id="g_${k}" name="${k}" type="${t}" maxlength="${mx}" placeholder="${esc(ph)}" value="${v(k)}" autocomplete="off"></div>`).join('')}</div>
-    <input type="hidden" name="profe_bio" value="${v('profe_bio')}">${eqEditorHtml()}
+    <input type="hidden" name="profe_bio" value="${v('profe_bio')}">${hrEditorHtml()}${eqEditorHtml()}
     ${svEditorHtml()}${cierresEditor()}
-    <div class="gymacts"><small class="hint" style="margin:0;max-width:none;flex:1;min-width:200px">Lo que dejes vacío no se muestra. Los horarios y los alias de pago ya aparecen solos. Los cambios se guardan con «Guardar todo».</small></div></form></section>`}
+    <div class="gymacts"><small class="hint" style="margin:0;max-width:none;flex:1;min-width:200px">Lo que dejes vacío no se muestra. Los alias de pago ya aparecen solos. Los cambios se guardan con «Guardar todo».</small></div></form></section>`}
 async function guardarGym(){ const f=$('#gymf'); if(!f) return; const v={};
   GYM_CAMPOS.forEach(k=>{const el=f.elements[k]; v[k]=gTxt(el&&el.value)||null});
   v.servicios=svParaGuardar();
@@ -8360,7 +8451,7 @@ async function guardarGym(){ const f=$('#gymf'); if(!f) return; const v={};
   const bt=f.querySelector('button[type="submit"]'); if(bt){bt.disabled=true; bt.classList.add('cargando')}
   try{ const r=Object.assign({id:1},v,{updated_at:new Date().toISOString()});
     if(CLOUD){ await q(sb.from('gym_info').upsert(r)); GYM=Object.assign({},GYM||{},r) } else { DB.gym=Object.assign({},DB.gym||{},r); saveDB() }
-    S.gymDraft=null; S.svDraft=null; S.eqDraft=null; toast('Listo: los socios ya ven la info nueva'); render(true);
+    S.gymDraft=null; S.svDraft=null; S.eqDraft=null; S.hrDraft=null; S.hrCopia=null; S.hrAntes=null; toast('Listo: los socios ya ven la info nueva'); render(true);
     const p=$('#gyminfo'); if(p){p.classList.add('flash'); setTimeout(()=>p.classList.remove('flash'),900)}
   }catch(e){ toast('No se pudo guardar: '+errTxt(e)); if(bt){bt.disabled=false; bt.classList.remove('cargando')} } }
 document.addEventListener('submit',async e=>{ const f=e.target; if(f.id!=='chatf'&&f.id!=='chatpf'&&f.id!=='sugf') return; e.preventDefault(); e.stopImmediatePropagation();
@@ -8733,7 +8824,7 @@ function gsSave(){ if(S.view==='duenio'&&S.ptabP==='cuotas'&&!S.sel){ if(!pdSave
   const b=$('#gsbar'); if(b&&b.classList.contains('on')&&!reduceMotion){ $('#gstxt').innerHTML='✓ Cambios guardados'; b.classList.add('ok'); document.body.classList.remove('gson');
     clearTimeout(gsSave._t); gsSave._t=setTimeout(()=>{b.classList.remove('ok'); gsUpd()},950) } else gsUpd();
   return true }
-function gsDescartar(){ S.cierresDraft=null;S.cierresMotivos=null; S.gymDraft=null; S.svDraft=null; S.eqDraft=null; S.pd=null; S.famD=null; S.fd=null; S.dirty=false; S.edit=null; if(S.msel) S.msel.edit=null }
+function gsDescartar(){ S.hrDraft=null; S.hrCopia=null; S.hrAntes=null; S.cierresDraft=null;S.cierresMotivos=null; S.gymDraft=null; S.svDraft=null; S.eqDraft=null; S.pd=null; S.famD=null; S.fd=null; S.dirty=false; S.edit=null; if(S.msel) S.msel.edit=null }
 /* salir con cambios sin guardar: guardar y salir / salir sin guardar / seguir editando */
 function gsLeave(go){ if(!gsDirty()) return go();
   let m=$('#gsm');
