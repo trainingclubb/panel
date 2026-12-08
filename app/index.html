@@ -2676,6 +2676,26 @@ html.ui43-panel .ui43-sidebar button:focus-visible{outline:2px solid var(--teal)
 @media(max-width:760px){html.ui43-panel .ui43-content .ui43-sociostable tr.rowlink>td{border:0;border-radius:0;box-shadow:none}}
 
 /* UI43-CSS-END */
+/* v98 · Biblioteca de ejercicios */
+.seg3{grid-template-columns:1fr 1fr 1fr}
+.seg3::before{width:calc((100% - 6px) / 3)!important}
+.bib{display:grid;gap:10px}
+.bibhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-top:4px}
+.bibhead h2{margin:0}
+.bibfz{display:flex;gap:6px;flex:none}
+.bibq{width:100%;box-sizing:border-box}
+.bibchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:0 2px 2px}
+.bibchips::-webkit-scrollbar{display:none}
+.bibchip{flex:none;border:1px solid var(--line);background:var(--sunk);color:var(--muted);border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer}
+.bibchip[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:#111}
+.bibgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bibcard{display:grid;align-content:start;gap:4px;padding:8px;border:1px solid var(--line);border-radius:16px;background:var(--sunk)}
+.bibcard .anim{width:100%;height:auto;aspect-ratio:1/1;border-radius:12px;margin-bottom:2px}
+.bibcard b{font-size:13.5px;line-height:1.25;color:var(--ink)}
+.bibcard small{font-size:11.5px;font-weight:700;color:var(--lime);line-height:1.25}
+[data-theme="light"] .bibcard small{color:#6f7d0e}
+.bibvacio{grid-column:1/-1;margin:18px 0;text-align:center;color:var(--muted)}
+@media (min-width:620px){.bibgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* v97 · muñeco 3D: fondo verde petróleo (en los dos temas), aparatos en acero */
 .anim,[data-theme="light"] .anim{background:radial-gradient(circle at 50% 36%,#1f5a50 0%,#103430 55%,#081d1a 100%);border-color:rgba(36,201,167,.22)}
 .anim .floor{stroke:rgba(255,255,255,.1)}
@@ -4777,7 +4797,7 @@ const SUBTAB_SEL='.seg2,.tmodes,.rtipo,.mrktabs,.rkper,.hrstabs,[role="tablist"]
 function subTabBotones(g){return [...g.querySelectorAll('button')].filter(b=>b.closest(SUBTAB_SEL)===g&&!b.disabled&&b.offsetParent!==null)}
 function subTabActual(L){return L.findIndex(b=>b.getAttribute('aria-pressed')==='true'||b.getAttribute('aria-selected')==='true'||b.classList.contains('on'))}
 function subTabGrupo(el){
-  if(!el||!el.closest||el.closest('.hscroll,.hsfila,.chlist,.bmed,input,textarea,select,[contenteditable],.timer .rbar,.chips,.days,.anim'))return null;
+  if(!el||!el.closest||el.closest('.hscroll,.hsfila,.chlist,.bmed,input,textarea,select,[contenteditable],.timer .rbar,.chips,.days,.anim,.bibchips'))return null;
   for(let a=el.parentElement;a&&a!==document.body;a=a.parentElement){
     const gs=[...a.querySelectorAll(SUBTAB_SEL)].filter(g=>!g.contains(el)&&g.offsetParent!==null&&subTabBotones(g).length>1&&subTabActual(subTabBotones(g))>=0);
     if(gs.length)return gs[0];
@@ -6462,6 +6482,7 @@ function screenPendiente(logo){
 /* ---------- Novedades del panel: se muestran una sola vez después de cada actualización ----------
    Al publicar una versión nueva del panel, agregá arriba su entrada con el número que va a tener. */
 const NOVEDADES=[
+  {v:'1.1.82',t:'Biblioteca de ejercicios',items:[['📚','En Rutina hay una pestaña nueva, Biblioteca: todos los ejercicios en 3D con el músculo que trabajan.'],['🔎','Buscá por ejercicio, músculo o equipo, o filtrá por músculo (pecho, espalda, piernas…) y por equipo (mancuernas, barra, máquina…).']]},
   {v:'1.1.81',t:'Ejercicios en 3D',items:[['🧍','Cada ejercicio ahora se ve con un muñeco en 3D y el músculo que trabaja marcado en color.'],['💪','Debajo del nombre del ejercicio te dice qué músculo trabajás.']]},
   {v:'1.1.80',t:'Todavía más liviano',items:[['📷','Las fotos y los audios del chat y las historias se bajan una sola vez y quedan guardados en el dispositivo.'],['⚡','Cuando cambia algo de un socio, se actualiza solo ese socio.']]},
   {v:'1.1.79',t:'Más liviano',items:[['⚡','El panel y la app bajan solo lo que cambió: gastan muchísimos menos datos y actualizan más rápido.'],['⏱️','En la app, el cronómetro y el temporizador se ven debajo de la foto de perfil cuando estás en otra sección.']]},
@@ -6971,6 +6992,44 @@ renderSocio=function(){ if(S.user) tcbCargar(); tcbRenderSocio.apply(this,argume
   if(TCB.avisar&&!document.hidden){ const t=TCB.avisar; TCB.avisar=0; setTimeout(()=>toast('Tu temporizador terminó '+tcbHace(t)),500) }
   tcbGuardar() };
 
+/* v98 · Biblioteca: todos los ejercicios en 3D con buscador y filtros por músculo y equipo */
+const BIB_CARDIO=/bicicleta|cinta|jumping|burpee|soga|remo erg|mountain/i;
+const BIB_M=[['Pecho',(k,m)=>m.includes('pecho')],['Espalda',(k,m)=>m.some(x=>/espalda|lumbar|trapecio/.test(x))],['Hombros',(k,m)=>m.some(x=>/hombro|trapecio/.test(x))],
+  ['Bíceps',(k,m)=>m.some(x=>/biceps|antebrazo/.test(x))],['Tríceps',(k,m)=>m.includes('triceps')],['Piernas',(k,m)=>!BIB_CARDIO.test(k)&&m.some(x=>/cuad|femoral|gemelo|aductor/.test(x))],
+  ['Glúteos',(k,m)=>m.includes('gluteo')],['Abdomen',(k,m)=>m.includes('abdomen')],['Cardio',k=>BIB_CARDIO.test(k)]];
+const BIB_E=['Peso corporal','Mancuernas','Barra','Máquina','Polea'];
+function bibEquipo(k){ const a=ANIM[k]||{}, t=new Set((a.eq||[]).map(q=>q[0]));
+  if(/m[aá]quina|prensa|extensi[oó]n de cu|curl femoral|bicicleta|cinta|erg[oó]metro|hiperextens/i.test(k)) return 'Máquina';
+  if(t.has('cable')||t.has('cablex')||/polea/i.test(k)) return 'Polea';
+  if(t.has('db')||t.has('dbv')||/mancuerna/i.test(k)) return 'Mancuernas';
+  if(t.has('plate')||t.has('bar')) return 'Barra';
+  if(t.has('seat')||t.has('sled')||t.has('pads')) return 'Máquina';
+  return 'Peso corporal' }
+function bibLista(){ const q=sinTilde(S.bibQ||''), g=BIB_M.find(x=>x[0]===S.bibM);
+  return Object.keys(ANIM).filter(k=>{ const m=tcmMus(k), eq=bibEquipo(k);
+    if(g&&!g[1](k,m)) return false; if(S.bibE&&eq!==S.bibE) return false;
+    if(q){ const txt=sinTilde(k+' '+m.map(x=>TCM_TXT[x]).join(' ')+' '+eq+(BIB_CARDIO.test(k)?' cardio':'')); if(!q.split(' ').every(w=>txt.includes(w))) return false }
+    return true }) }
+function bibGrid(){ const L=bibLista();
+  return L.length?L.map(k=>{ const mt=tcmMusTxt(k); return `<div class="bibcard"><div class="anim" data-anim="${esc(k)}" aria-label="Animación: ${esc(k)}"><svg viewBox="0 0 100 100" role="img"></svg></div><b>${esc(k)}</b><small>${esc((mt?mt+' · ':'')+bibEquipo(k))}</small></div>` }).join('')
+    :`<p class="bibvacio">No hay ejercicios con ese filtro.</p>` }
+function bibHtml(){ const v=fzSexo();
+  const chips=(arr,cur,at,lab)=>`<div class="bibchips" role="group" aria-label="${lab}">${[['','Todos'],...arr].map(([k,l])=>`<button type="button" class="bibchip" data-${at}="${esc(k)}" aria-pressed="${(cur||'')===k}">${esc(l)}</button>`).join('')}</div>`;
+  return `<div class="bib"><div class="bibhead"><div><h2>Biblioteca</h2><p class="h2sub2">${Object.keys(ANIM).length} ejercicios en 3D, con el músculo que trabajan</p></div>
+    <div class="bibfz" role="group" aria-label="Personaje">${[['h','Hombre'],['m','Mujer']].map(([k,l])=>`<button type="button" class="bibchip" data-fz-op="${k}" aria-pressed="${v===k}">${l}</button>`).join('')}</div></div>
+    <input class="inp bibq" type="search" data-bibq value="${esc(S.bibQ||'')}" placeholder="Buscar ejercicio, músculo o equipo" aria-label="Buscar ejercicio, músculo o equipo" autocomplete="off">
+    ${chips(BIB_M.map(x=>[x[0],x[0]]),S.bibM,'bibm','Músculo')}${chips(BIB_E.map(x=>[x,x]),S.bibE,'bibe','Equipo')}
+    <div class="bibgrid" id="bibgrid">${bibGrid()}</div></div>` }
+const bibRutina=screenRutina;
+screenRutina=function(){ const m=S.rsub==='bib'?2:S.rsub==='prog'?1:0, prev=S.bibPrev==null?m:S.bibPrev; S.bibPrev=m;
+  const seg=`<div class="seg2 tcb-seg seg3" role="group" aria-label="Parte de la rutina" style="--m:${prev}" data-to="${m}"><button data-rsub="ent" aria-pressed="${m===0}">Entrenar</button><button data-rsub="prog" aria-pressed="${m===1}">Progresos</button><button data-rsub="bib" aria-pressed="${m===2}">Biblioteca</button></div>`;
+  if(m===2) return seg+bibHtml();
+  return String(bibRutina.apply(this,arguments)).replace(/^<div class="seg2 tcb-seg"[^>]*>(?:<button[^>]*>[^<]*<\/button>)+<\/div>/,seg) };
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-bibm],[data-bibe]'); if(!b) return; e.preventDefault();
+  if(b.dataset.bibm!=null) S.bibM=b.dataset.bibm; else S.bibE=b.dataset.bibe;
+  b.parentElement.querySelectorAll('.bibchip').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  const g=document.getElementById('bibgrid'); if(g) g.innerHTML=bibGrid() });
+document.addEventListener('input',e=>{ const i=e.target; if(!i||!i.matches||!i.matches('[data-bibq]')) return; S.bibQ=i.value; const g=document.getElementById('bibgrid'); if(g) g.innerHTML=bibGrid() });
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('button'); if(!b||S.view!=='socio'||!S.user) return;
   if(b.dataset.rsub){ e.stopPropagation(); if(S.rsub!==b.dataset.rsub){ S.rsub=b.dataset.rsub; S.forceTop=true; render() } return }
   if(b.dataset.tcbex!=null){ e.stopPropagation(); const fl=b.classList.contains('tcb-rec'); S.tcbEx=b.dataset.tcbex; S.tcbOtro=false; render();
