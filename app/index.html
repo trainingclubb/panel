@@ -2692,20 +2692,13 @@ html.ui43-panel .ui43-sidebar button:focus-visible{outline:2px solid var(--teal)
 .bibcard{display:grid;align-content:start;gap:4px;padding:8px;border:1px solid var(--line);border-radius:16px;background:var(--sunk)}
 .bibcard .anim{width:100%;height:auto;aspect-ratio:1/1;border-radius:12px;margin-bottom:2px}
 .bibcard b{font-size:13.5px;line-height:1.25;color:var(--ink)}
-.bibcard small{font-size:11.5px;font-weight:700;color:var(--lime);line-height:1.25}
-[data-theme="light"] .bibcard small{color:#6f7d0e}
+.bibcard small{font-size:11.5px;font-weight:700;color:#ff5a47;line-height:1.25}
+[data-theme="light"] .bibcard small{color:#c4261b}
 .bibvacio{grid-column:1/-1;margin:18px 0;text-align:center;color:var(--muted)}
 @media (min-width:620px){.bibgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-/* v97 · muñeco 3D: fondo verde petróleo (en los dos temas), aparatos en acero */
-.anim,[data-theme="light"] .anim{background:radial-gradient(circle at 50% 36%,#1f5a50 0%,#103430 55%,#081d1a 100%);border-color:rgba(36,201,167,.22)}
-.anim .floor{stroke:rgba(255,255,255,.1)}
-.anim .gear,[data-theme="light"] .anim .gear{stroke:#c9d2d4}
-.anim .gearf{fill:#c9d2d4}
-.anim .gear-s,[data-theme="light"] .anim .gear-s{stroke:#2f4a46}
-.anim .plate{fill:#1b2627;stroke:#aab6b8}
-.anim .cable{stroke:#93a7a6}
-.ex2mus{display:block;margin-top:2px;color:var(--lime);font-size:12px;font-weight:700;letter-spacing:.02em;line-height:1.2}
-[data-theme="light"] .ex2mus{color:#6f7d0e}
+/* v99 · etiqueta del músculo debajo del nombre del ejercicio */
+.ex2mus{display:block;margin-top:2px;color:#ff5a47;font-size:12px;font-weight:700;letter-spacing:.02em;line-height:1.2}
+[data-theme="light"] .ex2mus{color:#c4261b}
 
 /* v95 · contador debajo de la foto de perfil: sin fondo y sin mover el encabezado */
 .apphead .avw{position:relative;display:flex;flex:none;margin-left:auto}
@@ -5021,6 +5014,63 @@ function fzSexo(){ const s=S.view==='socio'&&S.user?me():null; if(!s) return 'h'
   let v=null; try{ v=localStorage.getItem('tc-personaje-'+s.dni) }catch(e){} if(v!=='m'&&v!=='h') v=fzAdivina(s.name); FZC={dni:s.dni,v}; return v }
 function fzSeg(){ if(!me()) return ''; const v=fzSexo(); return `<div class="field"><label>Tu personaje en las rutinas</label><div class="temaseg fzseg" role="group" aria-label="Personaje de las animaciones">${[['h','🙋‍♂️','Hombre'],['m','🙋‍♀️','Mujer']].map(([k,i,l])=>`<button type="button" data-fz-op="${k}" aria-pressed="${v===k}"><span aria-hidden="true">${i}</span>${l}</button>`).join('')}</div></div>` }
 
+/* v99 · el músculo que trabaja, dibujado realista sobre el personaje */
+function mrSet(a){ if(!a.__mr) a.__mr=new Set(tcmMus(tcmNom(a))); return a.__mr }
+function mrBase(P,a,FR,M,t){ const n=P.n,p=P.p,dx=p[0]-n[0],dy=p[1]-n[1],Ls=Math.hypot(dx,dy)||1,u=[dx/Ls,dy/Ls],w=[-u[1],u[0]];
+  const hv=[P.h[0]-n[0],P.h[1]-n[1]],hl=Math.hypot(hv[0],hv[1])||1,up=[hv[0]/hl,hv[1]/hl],MI=a.cara===-1?-1:1,fc=[-up[1]*MI,up[0]*MI];
+  const lado=(w[0]*fc[0]+w[1]*fc[1])>=0?1:-1, wf=[w[0]*lado,w[1]*lado];
+  const pf=M?[[0,4.2,4.2],[.24,5.2,4.6],[.6,4.1,4],[.98,5.1,5.1]]:[[0,4.6,4.6],[.28,5.9,5.3],[.62,5,4.8],[.98,5.3,5.3]];
+  const anch=f=>{ let i=pf.findIndex(x=>x[0]>=f); if(i<=0){ const z=pf[i<0?pf.length-1:0]; return [z[1],z[2]] } const A=pf[i-1],B=pf[i],k=(f-A[0])/(B[0]-A[0]); return [A[1]+(B[1]-A[1])*k,A[2]+(B[2]-A[2])*k] };
+  return {n,p,u,Ls,fc,bk:[-fc[0],-fc[1]],wf,anch,FR,t:Math.max(0,Math.min(1,t||0)),tp:(f,x)=>fzAdd(n,[u,Ls*f],[wf,x])} }
+const mrF=v=>v.toFixed(1);
+/* vientre muscular en forma de huso: brillo, tendones claros, carne roja con luz arriba a la izquierda y fibras que siguen la forma */
+function mrHuso(A,B,wm,f0,f1,v,k,inf){ wm*=1+(inf||0);
+  const a=fzMix(A,B,f0),b=fzMix(A,B,f1),o=v?[v[0]*wm*k,v[1]*wm*k]:[0,0],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;
+  if(L<1.2) return '';
+  let nx=-dy/L,ny=dx/L; const lz=(nx*-.45+ny*-.89)<0?-1:1;
+  const c=[]; for(let i=0;i<=10;i++){ const q=i/10; c.push([a[0]+dx*q+o[0],a[1]+dy*q+o[1],wm/2*Math.pow(Math.sin(Math.PI*q),.7)]) }
+  const pg=(e,sh)=>{ const s1=c.map(([x,y,r])=>[x+nx*(r*e+sh),y+ny*(r*e+sh)]), s2=c.map(([x,y,r])=>[x-nx*(r*e-sh),y-ny*(r*e-sh)]).reverse();
+    return 'M'+s1.concat(s2).map(p=>mrF(p[0])+' '+mrF(p[1])).join(' L')+'Z' };
+  const fib=(e,col,wd,op)=>`<polyline points="${c.slice(1,10).map(([x,y,r])=>mrF(x+nx*r*e)+','+mrF(y+ny*r*e)).join(' ')}" fill="none" stroke="${col}" stroke-width="${wd}" stroke-linecap="round" opacity="${op}"/>`;
+  const t0=fzMix(A,B,Math.max(-.2,f0-.09)),t1=fzMix(A,B,f1+.09), tw=Math.max(.6,wm*.22);
+  let h=`<path d="${pg(1.38,0)}" fill="#ff3b2b" opacity=".28"/>`
+    +`<line x1="${mrF(t0[0]+o[0])}" y1="${mrF(t0[1]+o[1])}" x2="${mrF(a[0]+o[0])}" y2="${mrF(a[1]+o[1])}" stroke="#efe1cf" stroke-width="${tw.toFixed(2)}" stroke-linecap="round"/>`
+    +`<line x1="${mrF(b[0]+o[0])}" y1="${mrF(b[1]+o[1])}" x2="${mrF(t1[0]+o[0])}" y2="${mrF(t1[1]+o[1])}" stroke="#efe1cf" stroke-width="${tw.toFixed(2)}" stroke-linecap="round"/>`
+    +`<path d="${pg(1,0)}" fill="#c4261b" stroke="#5c0905" stroke-width=".5" stroke-linejoin="round"/>`
+    +`<path d="${pg(.56,wm*.13*lz)}" fill="#ea5543" opacity=".9"/>`;
+  for(const e of [-.42,0,.42]) h+=fib(e,'#8a120b',.28,.55);
+  for(const e of [-.66,-.21,.21,.66]) h+=fib(e,'#ffb4a4',.26,.6);
+  return h }
+function mrBrazo(MR,RB,hom,cod,mun,W){ if(!MR.size) return ''; const FR=RB.FR, bi=FR?null:tcmLado(hom,cod,mun,RB.fc), tr=bi&&[-bi[0],-bi[1]], k=FR?0:.16, inf=.16*RB.t; let h='';
+  if(MR.has('hombro')) h+=mrHuso(fzMix(hom,cod,-.14),fzMix(hom,cod,.46),W.br*1.75,0,1,null,0,inf);
+  if(MR.has('biceps')) h+=mrHuso(hom,cod,W.br*1.38,.12,.88,bi,k,inf);
+  if(MR.has('triceps')) h+=mrHuso(hom,cod,W.br*1.38,.08,.86,tr,k,inf);
+  if(MR.has('antebrazo')) h+=mrHuso(cod,mun,W.an*1.4,.05,.66,null,0,inf*.6);
+  return h }
+function mrPierna(MR,RB,cad,rod,pie,pun,W){ if(!MR.size) return ''; const FR=RB.FR, fem=FR?null:tcmLado(cad,rod,pie,RB.bk), qd=fem&&[-fem[0],-fem[1]], k=FR?0:.14, inf=.14*RB.t; let h='';
+  if(MR.has('cuad')) h+=mrHuso(cad,rod,W.mu*1.32,.08,.9,qd,k,inf);
+  if(MR.has('femoral')) h+=mrHuso(cad,rod,W.mu*1.3,.1,.9,fem,k,inf);
+  if(MR.has('aductor')) h+=mrHuso(cad,rod,W.mu*1.15,.06,.74,null,0,inf);
+  if(MR.has('gemelo')){ const ad=FR?null:tcmLado(rod,pie,pun,RB.fc), gm=ad&&[-ad[0],-ad[1]]; h+=mrHuso(rod,pie,W.pi*1.45,.05,.62,gm,FR?0:.2,inf) }
+  return h }
+function mrTorso(MR,RB,P){ if(!MR.size) return ''; const {tp,anch,Ls,FR}=RB, inf=.12*RB.t, A=f=>anch(f)[0], B=f=>anch(f)[1], M2=f=>(anch(f)[0]+anch(f)[1])/2; let h='';
+  const lin=(a,b)=>`<line x1="${mrF(a[0])}" y1="${mrF(a[1])}" x2="${mrF(b[0])}" y2="${mrF(b[1])}" stroke="#f3e5d3" stroke-width=".55" stroke-linecap="round" opacity=".9"/>`;
+  if(FR){
+    if(MR.has('trapecio')) for(const sg of [1,-1]) h+=mrHuso(tp(-.12,1.2*sg),tp(.07,5.6*sg),3.2,0,1,null,0,inf);
+    if(MR.has('pecho')) for(const sg of [1,-1]) h+=mrHuso(tp(.24,.5*sg),tp(.14,(M2(.14)+.4)*sg),Ls*.24,0,1,null,0,inf);
+    if(MR.has('espalda')) for(const sg of [1,-1]) h+=mrHuso(tp(.16,(M2(.16)-.4)*sg),tp(.7,M2(.7)*.6*sg),3,0,1,null,0,inf);
+    if(MR.has('abdomen')){ h+=mrHuso(tp(.42,0),tp(.94,0),4.8,0,1,null,0,inf); for(const f of [.56,.68,.8]) h+=lin(tp(f,-2),tp(f,2)); h+=lin(tp(.46,0),tp(.9,0)) }
+    if(MR.has('lumbar')) h+=mrHuso(tp(.7,0),tp(.96,0),3.2,0,1,null,0,inf);
+    if(MR.has('gluteo')) for(const sg of [1,-1]) h+=mrHuso(tp(.84,2.4*sg),tp(1.1,2.7*sg),4.6,0,1,null,0,inf);
+  } else {
+    if(MR.has('trapecio')) h+=mrHuso(tp(-.14,-B(0)*.2),tp(.32,-B(.32)*.45),B(.1)*.95,0,1,null,0,inf);
+    if(MR.has('pecho')) h+=mrHuso(tp(.05,A(.05)*.45),tp(.42,A(.42)*.45),A(.25)*1.3,0,1,null,0,inf);
+    if(MR.has('espalda')) h+=mrHuso(tp(.1,-B(.1)*.45),tp(.74,-B(.74)*.3),B(.36)*1.3,0,1,null,0,inf);
+    if(MR.has('abdomen')){ h+=mrHuso(tp(.42,A(.42)*.5),tp(.94,A(.94)*.5),A(.62)*1.1,0,1,null,0,inf); for(const f of [.56,.68,.8]) h+=lin(tp(f,A(f)*.12),tp(f,A(f)*.88)) }
+    if(MR.has('lumbar')) h+=mrHuso(tp(.6,-B(.6)*.55),tp(.96,-B(.96)*.55),B(.8)*.7,0,1,null,0,inf);
+    if(MR.has('gluteo')) h+=mrHuso(tp(.78,-B(.78)*.55),fzAdd(fzMix(P.p,P.k,.28),[RB.bk,B(.98)*.45]),8.4,0,1,null,0,inf);
+  }
+  return h }
 /* v76 · el personaje con cuerpo: piel, remera y short (hombre) o top y calzas con colita (mujer); los mismos movimientos de siempre */
 const fzMix=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];
 const fzRot=(v,g)=>{ const c=Math.cos(g),s=Math.sin(g); return [v[0]*c-v[1]*s,v[0]*s+v[1]*c] };
@@ -5028,7 +5078,7 @@ const fzAdd=(p,...vs)=>vs.reduce((a,[v,k])=>[a[0]+v[0]*k,a[1]+v[1]*k],p);
 const fzPt=p=>p[0].toFixed(1)+' '+p[1].toFixed(1);
 drawSkel=function(a,t){
   const P=a.F?a.F(t):{}; if(!a.F) for(const k in a.A){const A=a.A[k],B=a.B[k]||A;P[k]=[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t]}
-  const M=fzSexo()==='m', FR=a.eq.some(q=>q[0]==='front'), TOP=M?'fz-top-f':'fz-top-m', BOT=M?'fz-bot-f':'fz-bot-m';
+  const M=fzSexo()==='m', FR=a.eq.some(q=>q[0]==='front'), TOP=M?'fz-top-f':'fz-top-m', BOT=M?'fz-bot-f':'fz-bot-m', MR=mrSet(a), RB=mrBase(P,a,FR,M,t);
   let g=ln([4,94],[96,94],'floor')+`<ellipse cx="${P.p[0].toFixed(1)}" cy="94.6" rx="17" ry="2.5" class="fz-sombra"/>`;
   for(const q of a.eq){
     if(q[0]==='bench') g+=ln([q[1],q[3]],[q[2],q[3]],'gear-s',5)+ln([q[1]+3,q[3]],[q[1]+3,94],'gear-s',2.5)+ln([q[2]-3,q[3]],[q[2]-3,94],'gear-s',2.5);
@@ -5044,8 +5094,8 @@ drawSkel=function(a,t){
   const pierna=(cad,rod,pie,pun)=>{ let h='';
     if(M){ h+=ln(cad,rod,BOT,W.mu+.4)+ln(rod,fzMix(rod,pie,.86),BOT,W.pi+.3)+ln(fzMix(rod,pie,.8),pie,'fz-piel',W.pi-1.6) }
     else { h+=ln(cad,rod,'fz-piel',W.mu)+ln(rod,pie,'fz-piel',W.pi)+ln(cad,fzMix(cad,rod,.5),BOT,W.mu+1.2) }
-    h+=pun?ln(pie,pun,'fz-zapa',3.6)+ci(pie,2,'fz-zapaf'):ci(pie,2.4,'fz-zapaf'); return h };
-  const brazo=(hom,cod,mun)=>ln(hom,cod,'fz-piel',W.br)+ln(cod,mun,'fz-piel',W.an)+(M?'':ln(hom,fzMix(hom,cod,.36),TOP,W.br+1.6))+ci(mun,W.ma,'fz-pielf');
+    h+=mrPierna(MR,RB,cad,rod,pie,pun,W); h+=pun?ln(pie,pun,'fz-zapa',3.6)+ci(pie,2,'fz-zapaf'):ci(pie,2.4,'fz-zapaf'); return h };
+  const brazo=(hom,cod,mun)=>ln(hom,cod,'fz-piel',W.br)+ln(cod,mun,'fz-piel',W.an)+(M?'':ln(hom,fzMix(hom,cod,.36),TOP,W.br+1.6))+mrBrazo(MR,RB,hom,cod,mun,W)+ci(mun,W.ma,'fz-pielf');
   /* lo de atrás, un poco más oscuro */
   let atras='';
   if(P.k2&&!FR) atras+=pierna(P.p,P.k2,P.f2,null);
@@ -5063,6 +5113,7 @@ drawSkel=function(a,t){
     return `<path d="M${A.map(fzPt).join(' L')} L${B.reverse().map(fzPt).join(' L')}Z" class="${c}" stroke-width="1.6"/>` };
   if(M){ g+=zona(.5,.8,'fz-pielz')+zona(0,.56,TOP)+zona(.78,1,BOT,.3) }
   else { g+=zona(0,.9,TOP)+zona(.84,1,BOT,.35) }
+  g+=mrTorso(MR,RB,P);
   /* cuello y cabeza */
   g+=ln(n,fzMix(n,P.h,.6),'fz-piel',W.cu);
   const h=P.h, R=5.2, ang=Math.atan2(fc[1],fc[0]), at=(gr,r)=>[h[0]+Math.cos(ang+gr*MI)*(r||R+.5),h[1]+Math.sin(ang+gr*MI)*(r||R+.5)];
@@ -5151,7 +5202,7 @@ function tcmElip(c,u,rx,ry){ const rot=` transform="rotate(${(Math.atan2(u[1],u[
     +el(c[0]-.45*m*.32,c[1]-.89*m*.32,rx*.6,ry*.62,'#eceb7a')+el(c[0]-.45*m*.5,c[1]-.89*m*.5,rx*.24,ry*.26,'#fdfcd8') }
 function tcmEsf(c,r,lima){ if(!lima) return `<circle cx="${tcmF(c[0])}" cy="${tcmF(c[1])}" r="${r.toFixed(2)}" fill="url(#tcmG)" stroke="#3a4448" stroke-width=".6"/>`;
   return tcmElip(c,[0,1],r,r) }
-drawSkel=function(a,t){
+const drawSkel3D=function(a,t){
   tcmDefs();
   const P=a.F?a.F(t):{}; if(!a.F) for(const k in a.A){const A=a.A[k],B=a.B[k]||A;P[k]=[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t]}
   if(!a.__mus) a.__mus=new Set(tcmMus(tcmNom(a)));
@@ -6482,6 +6533,7 @@ function screenPendiente(logo){
 /* ---------- Novedades del panel: se muestran una sola vez después de cada actualización ----------
    Al publicar una versión nueva del panel, agregá arriba su entrada con el número que va a tener. */
 const NOVEDADES=[
+  {v:'1.1.83',t:'El músculo que trabaja, a la vista',items:[['💪','Vuelve tu personaje de siempre, y ahora en cada ejercicio se ve dibujado el músculo que trabajás, en rojo, y cómo se contrae.']]},
   {v:'1.1.82',t:'Biblioteca de ejercicios',items:[['📚','En Rutina hay una pestaña nueva, Biblioteca: todos los ejercicios en 3D con el músculo que trabajan.'],['🔎','Buscá por ejercicio, músculo o equipo, o filtrá por músculo (pecho, espalda, piernas…) y por equipo (mancuernas, barra, máquina…).']]},
   {v:'1.1.81',t:'Ejercicios en 3D',items:[['🧍','Cada ejercicio ahora se ve con un muñeco en 3D y el músculo que trabaja marcado en color.'],['💪','Debajo del nombre del ejercicio te dice qué músculo trabajás.']]},
   {v:'1.1.80',t:'Todavía más liviano',items:[['📷','Las fotos y los audios del chat y las historias se bajan una sola vez y quedan guardados en el dispositivo.'],['⚡','Cuando cambia algo de un socio, se actualiza solo ese socio.']]},
@@ -7015,7 +7067,7 @@ function bibGrid(){ const L=bibLista();
     :`<p class="bibvacio">No hay ejercicios con ese filtro.</p>` }
 function bibHtml(){ const v=fzSexo();
   const chips=(arr,cur,at,lab)=>`<div class="bibchips" role="group" aria-label="${lab}">${[['','Todos'],...arr].map(([k,l])=>`<button type="button" class="bibchip" data-${at}="${esc(k)}" aria-pressed="${(cur||'')===k}">${esc(l)}</button>`).join('')}</div>`;
-  return `<div class="bib"><div class="bibhead"><div><h2>Biblioteca</h2><p class="h2sub2">${Object.keys(ANIM).length} ejercicios en 3D, con el músculo que trabajan</p></div>
+  return `<div class="bib"><div class="bibhead"><div><h2>Biblioteca</h2><p class="h2sub2">${Object.keys(ANIM).length} ejercicios animados, con el músculo que trabajan</p></div>
     <div class="bibfz" role="group" aria-label="Personaje">${[['h','Hombre'],['m','Mujer']].map(([k,l])=>`<button type="button" class="bibchip" data-fz-op="${k}" aria-pressed="${v===k}">${l}</button>`).join('')}</div></div>
     <input class="inp bibq" type="search" data-bibq value="${esc(S.bibQ||'')}" placeholder="Buscar ejercicio, músculo o equipo" aria-label="Buscar ejercicio, músculo o equipo" autocomplete="off">
     ${chips(BIB_M.map(x=>[x[0],x[0]]),S.bibM,'bibm','Músculo')}${chips(BIB_E.map(x=>[x,x]),S.bibE,'bibe','Equipo')}
