@@ -2676,6 +2676,16 @@ html.ui43-panel .ui43-sidebar button:focus-visible{outline:2px solid var(--teal)
 @media(max-width:760px){html.ui43-panel .ui43-content .ui43-sociostable tr.rowlink>td{border:0;border-radius:0;box-shadow:none}}
 
 /* UI43-CSS-END */
+/* v100 · cuota pausada por el profe: solo Cuota y Gimnasio */
+.nav.y100nav{grid-template-columns:repeat(2,1fr)}
+.nav.y100nav .ind{width:calc((100% - 12px)/2)}
+.y100st{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.y100st .y100top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.y100st .big,.y100st .sub{margin:0}
+.y100pago{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.y100pago span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.y100pago small{color:var(--muted);font-size:13px}
+.y100no{margin:0;color:var(--muted);font-size:14px}
 /* v98 · Biblioteca de ejercicios */
 .seg3{grid-template-columns:1fr 1fr 1fr}
 .seg3::before{width:calc((100% - 6px) / 3)!important}
@@ -4084,8 +4094,8 @@ function screenInicio(){
        <button type="button" class="y46re y47re" data-y47baja="0">↺ Volver a activar mi cuota</button></div></div></section>${pedir}`
     :e.c==='pause'
     ?`<section class="status pause ${pleg?'pleg':''}">${head('<span class="pill pause">En pausa</span>')}<div class="stbody" id="stbody"><div class="stin">
-       <span class="big">Mes en pausa <span aria-hidden="true">⏸</span></span><span class="sub">Este mes no pagás la cuota ni te queda debiendo. En ${MES[(M+1)%12].toLowerCase()} sigue normal.</span>
-       <button type="button" class="y46re" data-y46pausa="${M}" data-on="0">▶ Reanudar ${MES[M].toLowerCase()}</button>${y47Link(s)}</div></div></section>${pedir}`
+       <span class="big">Cuota en pausa <span aria-hidden="true">⏸</span></span><span class="sub">No pagás la cuota ni te queda debiendo hasta que la reanudes.</span>
+       <button type="button" class="y46re" data-y46pausa="${M}" data-on="0">▶ Reanudar mi cuota</button>${y47Link(s)}</div></div></section>${pedir}`
     :`<section class="status ${e.c==='ok'?'ok':e.c==='bad'?'bad':'warn'} ${pleg?'pleg':''}">
     ${head(`<span class="pill ${e.c}">${e.c==='ok'?'Pagada':e.t}</span>`)}<div class="stbody" id="stbody"><div class="stin">
     ${e.c==='ok'?`<div class="ccrow"><span class="big num">${y47Baja(s,M+1)?'Último mes':'Vence '+e.v}</span><button class="ccbtn" id="ccambiar" aria-expanded="${!!S.ccOpen}">⇄ Cambiar de cuota</button></div>`:`<span class="big num">${fmt(e.c==='bad'?montoMes(s,M):s.precio)}</span>`}
@@ -4601,7 +4611,7 @@ function screenCuotas(){
   <div class="legend"><span><i style="background:var(--ok)"></i>Pagado</span><span><i style="background:var(--bad)"></i>Adeuda</span><span><i style="background:var(--teal)"></i>Avisado</span><span><i style="background:#a9b6ff"></i>En pausa</span><span><i style="background:var(--muted)"></i>Próximo</span></div>
   <div class="months">${cells}</div>
   <div class="detail"><strong style="font-size:15px">${MES[i]} ${Y}</strong>${det}</div>
-  ${c==='owed'||c==='due'?`<div class="cpbox">${comoPagarHtml(montoMes(s,i))}</div>${y46Acc(s,i)}`:c==='pend'?y46Espera(s,i):c==='paused'&&(i===M||i===M+1)?`<button type="button" class="y46re" data-y46pausa="${i}" data-on="0">▶ Reanudar ${MES[i].toLowerCase()}</button>`:c==='future'&&i===M+1?y46Acc(s,i,true):''}`;
+  ${c==='owed'||c==='due'?`<div class="cpbox">${comoPagarHtml(montoMes(s,i))}</div>${y46Acc(s,i)}`:c==='pend'?y46Espera(s,i):c==='paused'&&(i===M||(i===M+1&&!y46Pausa(s,M)))?`<button type="button" class="y46re" data-y46pausa="${i}" data-on="0">▶ Reanudar mi cuota</button>`:c==='future'&&i===M+1?y46Acc(s,i,true):''}`;
 }
 
 /* ---------- Ranking de asistencia: top 10 con podio para los 3 primeros ---------- */
@@ -4815,7 +4825,7 @@ document.addEventListener('touchend',subSwFin,{capture:true});document.addEventL
 /* ---------- Deslizar a izquierda/derecha para cambiar de sección ---------- */
 let SW=null;
 document.addEventListener('touchstart',e=>{
-  const scr=e.target.closest('#app .screen'); if(!scr||S.view!=='socio'||!S.user||S.tab==='perfil'||S.tab==='chat'||S.chSheet||e.touches.length>1) return;
+  const scr=e.target.closest('#app .screen'); if(!scr||S.view!=='socio'||!S.user||S.y100||S.tab==='perfil'||S.tab==='chat'||S.chSheet||e.touches.length>1) return;
   if(e.target.closest('.hscroll,input,textarea,select,label,.timer .rbar')) return;
   const t=e.touches[0]; SW={x:t.clientX,y:t.clientY,scr,dir:0,dx:0,t:Date.now()};
 },{passive:true});
@@ -6060,7 +6070,7 @@ async function panelPagoResolver(form,rechazar){
       delete socio.avisos[periodo];
       if(!rechazar){
         socio.pagos[periodo]=pago;
-        socio.pausas=(socio.pausas||[]).filter(k=>k!==periodo);
+        socio.pausas=y101Quitar(socio.pausas,periodo,true);
       }
       saveDB();
       if(S.ptabP==='pagos'||S.ptabP==='solicitudes')render(true);
@@ -6533,6 +6543,7 @@ function screenPendiente(logo){
 /* ---------- Novedades del panel: se muestran una sola vez después de cada actualización ----------
    Al publicar una versión nueva del panel, agregá arriba su entrada con el número que va a tener. */
 const NOVEDADES=[
+  {v:'1.1.84',t:'Cuota en pausa: la app del socio queda limitada',items:[['⏸','La pausa ya no termina sola al mes siguiente: queda hasta que la reanudes vos o el socio, cuando quieran.'],['📱','Cuando la pausás vos desde la ficha, el socio entra a la app y ve solo su cuota, los pagos que hizo y la información del gimnasio.'],['▶','Cuando la reanuda, se la reanudás vos o registrás el pago, vuelve a tener toda la app.'],['👤','Si el socio se pausa solo, la app le sigue funcionando completa.']]},
   {v:'1.1.83',t:'El músculo que trabaja, a la vista',items:[['💪','Vuelve tu personaje de siempre, y ahora en cada ejercicio se ve dibujado el músculo que trabajás, en rojo, y cómo se contrae.']]},
   {v:'1.1.82',t:'Biblioteca de ejercicios',items:[['📚','En Rutina hay una pestaña nueva, Biblioteca: todos los ejercicios en 3D con el músculo que trabajan.'],['🔎','Buscá por ejercicio, músculo o equipo, o filtrá por músculo (pecho, espalda, piernas…) y por equipo (mancuernas, barra, máquina…).']]},
   {v:'1.1.81',t:'Ejercicios en 3D',items:[['🧍','Cada ejercicio ahora se ve con un muñeco en 3D y el músculo que trabaja marcado en color.'],['💪','Debajo del nombre del ejercicio te dice qué músculo trabajás.']]},
@@ -6900,7 +6911,7 @@ let bnvSocioEspera=0;
 const bnvSocioVisto=new Map();
 function bnvSocio(){
   const socio=me();
-  if(S.view!=='socio'||S.pendiente||!socio||document.hidden) return;
+  if(S.view!=='socio'||S.pendiente||S.y100||!socio||document.hidden) return;
   const nombre=gTxt(socio.name||S.name);
   if(!nombre) return;
   const clave='s'+socio.dni;
@@ -7990,18 +8001,33 @@ async function chBorrar(id){ const m=MSGS.find(x=>String(x.id)===String(id)); if
   catch(e){ Object.assign(m,prev); m.borrado=null; chPintar(); toast(errTxt(e)||'No se pudo eliminar') } }
 /* ---------- lote 46: «Ya pagué» y pausar la mensualidad ---------- */
 const y46Aviso=(s,i)=>{ const a=((s&&s.avisos)||{})[mk(Y,i)]; return a&&a.medio?a:null };
-const y46Pausa=(s,i)=>((s&&s.pausas)||[]).includes(mk(Y,i));
+/* v101 · pausa abierta: 'd'+mes = en pausa desde ese mes hasta que se reanude */
+const y101K=n=>Math.floor(n/12)+'-'+(n%12);
+function y101D(L){ const a=(L||[]).filter(x=>x[0]==='d').map(x=>y47Num(x.slice(1))); return a.length?Math.min(...a):null }
+function y101En(L,n){ const d=y101D(L); return (L||[]).includes(y101K(n))||(d!=null&&n>=d) }
+function y101Prof(L,n){ const d=y101D(L); return y101En(L,n)&&((L||[]).includes('p'+y101K(n))||(d!=null&&n>=d&&L.some(x=>x[0]==='p'&&y47Num(x.slice(1))>=d))) }
+function y101Poner(L0,k,prof){ let L=(L0||[]).slice(); const n=y47Num(k), C=Y*12+M, d=y101D(L);
+  if(n>=C&&!(d!=null&&d<=n)){ L=L.filter(x=>x[0]!=='d'&&!(/^\d/.test(x)&&y47Num(x)>=n)); L.push('d'+k) }
+  if(!L.includes(k)) L.push(k); if(prof&&!L.includes('p'+k)) L.push('p'+k); return L }
+function y101Quitar(L0,k,prof){ let L=(L0||[]).slice(); const n=y47Num(k), C=Y*12+M, d=y101D(L), lim=y101Prof(L,C), pa=d!=null&&L.some(x=>x[0]==='p'&&y47Num(x.slice(1))>=d);
+  const suma=x=>{ if(!L.includes(x)) L.push(x) };
+  if(d!=null){ for(let m=d;m<(n<C?C:n);m++){ suma(y101K(m)); if(pa) suma('p'+y101K(m)) }
+    if(n>=C||d<=n){ L=L.filter(x=>x[0]!=='d'); if(n<C){ suma('d'+y101K(C)); suma(y101K(C)); if(pa) suma('p'+y101K(C)) } } }
+  if(n<C) return L.filter(x=>x!==k&&x!=='p'+k);
+  L=L.filter(x=>x[0]==='d'||y47Num(x.replace('p',''))<n);
+  if(!prof&&lim) suma('p'+y101K(C)); return L }
+const y46Pausa=(s,i)=>y101En(s&&s.pausas,Y*12+i);
 const y46Avisos=s=>s&&s.plan&&!esFam(s)?MES.map((_,i)=>i).filter(i=>!s.pagos[mk(Y,i)]&&y46Aviso(s,i)):[];
 const y46Fecha=a=>{ if(!a||!a.fecha) return ''; const d=new Date(a.fecha); return isNaN(d)?'':p2(d.getDate())+'/'+p2(d.getMonth()+1) };
 function y46Acc(s,i,soloPausa){ if(!s||!s.plan||esFam(s)) return ''; const pz=i===M||i===M+1, nom=i===M?'este mes':MES[i].toLowerCase(), P1=PROFE.split(' ')[0];
   if(soloPausa&&!pz) return '';
   return `<div class="y46" data-y46="${i}"><div class="y46top">
     ${soloPausa?'':`<button type="button" class="btn y46ya" data-y46abrir="${i}" aria-expanded="false"><span aria-hidden="true">✓</span> Ya pagué ${nom}</button>`}
-    ${pz?`<button type="button" class="y46pz" data-y46pz="${i}" aria-expanded="false"><span aria-hidden="true">⏸</span> Pausar ${nom}</button>`:''}</div>
+    ${pz?`<button type="button" class="y46pz" data-y46pz="${i}" aria-expanded="false"><span aria-hidden="true">⏸</span> Pausar ${i===M?'mi cuota':'desde '+nom}</button>`:''}</div>
     <div class="y46pan y46pick" aria-hidden="true"><div class="y46in"><p class="y46q">¿Cómo pagaste?</p>
       <div class="y46ops"><button type="button" data-y46medio="Transferencia" data-i="${i}" tabindex="-1"><span aria-hidden="true">🏦</span>Transferencia</button><button type="button" data-y46medio="Efectivo" data-i="${i}" tabindex="-1"><span aria-hidden="true">💵</span>Efectivo</button></div>
       <small class="y46h">Si transferiste, acordate de mandarle el comprobante a ${esc(P1)}.</small></div></div>
-    ${pz?`<div class="y46pan y46conf" aria-hidden="true"><div class="y46in"><p class="y46q">¿Pausar ${nom}?</p><small class="y46h">Si no vas a poder venir, ${i===M?'este mes':'ese mes'} no pagás la cuota ni te queda debiendo. ${MES[(i+1)%12]} sigue normal.</small>
+    ${pz?`<div class="y46pan y46conf" aria-hidden="true"><div class="y46in"><p class="y46q">¿Pausar tu cuota${i===M?'':' desde '+nom}?</p><small class="y46h">Si no vas a poder venir, no pagás la cuota ni te queda debiendo hasta que la reanudes. Lo hacés cuando quieras desde acá.</small>
       <div class="y46ops"><button type="button" class="y46si" data-y46pausa="${i}" data-on="1" tabindex="-1">Sí, pausar</button><button type="button" data-y46cerrar="1" tabindex="-1">No</button></div></div></div>`:''}</div>` }
 function y46Espera(s,i){ const a=y46Aviso(s,i); if(!a) return ''; const P1=PROFE.split(' ')[0];
   return `<div class="y46esp" role="status"><span class="y46rel" aria-hidden="true">⏳</span><div><b>Esperando que ${esc(P1)} lo registre</b>
@@ -8028,7 +8054,7 @@ document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closes
   if(d.y46cerrar!=null) return y46Panel(box,'nada');
   if(S.view==='duenio'){                               /* panel: pausar o rechazar el aviso */
     if(d.y46p!=null){ const k=mk(Y,+d.y46p), on=!y46Pausa(DB.socios[S.sel],+d.y46p);
-      return y46Profe('profe_pausar',{p_mes:k,p_on:on},s=>{ const L=(s.pausas||[]).filter(x=>x!==k); if(on) L.push(k); s.pausas=L },on?MES[+d.y46p]+' en pausa: no se cobra':'Se sacó la pausa de '+MES[+d.y46p].toLowerCase()) }
+      return y46Profe('profe_pausar',{p_mes:k,p_on:on},s=>{ s.pausas=on?y101Poner(s.pausas,k,true):y101Quitar(s.pausas,k,true) },on?(+d.y46p<M?MES[+d.y46p]+' en pausa: no se cobra':'Cuota en pausa'+(+d.y46p===M?'':' desde '+MES[+d.y46p].toLowerCase())+' hasta que la reanuden'):+d.y46p<M?'Se sacó la pausa de '+MES[+d.y46p].toLowerCase():'Cuota reanudada desde '+MES[+d.y46p].toLowerCase()) }
     if(d.y46rech!=null){ const k=mk(Y,+d.y46rech);
       return y46Profe('profe_aviso_quitar',{p_mes:k},s=>{ const A=Object.assign({},s.avisos||{}); delete A[k]; s.avisos=A },'Aviso borrado: '+MES[+d.y46rech].toLowerCase()+' vuelve a figurar sin pagar') }
     return }
@@ -8037,12 +8063,12 @@ document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closes
   if(d.y46cancel!=null){ const k=mk(Y,+d.y46cancel);
     return y46Rpc('socio_avisar_pago',{p_mes:k,p_medio:null},s=>{ const A=Object.assign({},s.avisos||{}); delete A[k]; s.avisos=A },'Aviso cancelado') }
   if(d.y46pausa!=null){ const i=+d.y46pausa, k=mk(Y,i), on=d.on==='1';
-    return y46Rpc('socio_pausar',{p_mes:k,p_on:on},s=>{ const L=(s.pausas||[]).filter(x=>x!==k); if(on) L.push(k); s.pausas=L },on?(i===M?'Este mes':MES[i])+' quedó en pausa':'Listo, '+MES[i].toLowerCase()+' sigue normal') }
+    return y46Rpc('socio_pausar',{p_mes:k,p_on:on},s=>{ s.pausas=on?y101Poner(s.pausas,k,false):y101Quitar(s.pausas,k,false) },on?'Tu cuota quedó en pausa'+(i===M?'':' desde '+MES[i].toLowerCase()):'Listo, tu cuota está activa de nuevo') }
 },true);
 function y46PBtn(s,i,c){ if(esFam(s)||!s.plan) return ''; const on=y46Pausa(s,i);
   if(!s.pagos[mk(Y,i)]&&c==='pend') return `<button type="button" class="mdebe y46pb y46no" data-y46rech="${i}" title="El pago no llegó: se borra el aviso y vuelve a figurar sin pagar">No llegó</button>`;
   if(s.pagos[mk(Y,i)]||c==='na'||c==='baja') return '<span class="mdebe y46pb ph" aria-hidden="true">Pausa</span>';
-  return `<button type="button" class="mdebe y46pb ${on?'on':''}" data-y46p="${i}" aria-pressed="${on}" title="${on?'Sacar la pausa':'Pausar '+MES[i].toLowerCase()+' (no se cobra)'}"><i aria-hidden="true"></i>Pausa</button>` }
+  return `<button type="button" class="mdebe y46pb ${on?'on':''}" data-y46p="${i}" aria-pressed="${on}" title="${i<M?(on?'Sacar la pausa':'Pausar '+MES[i].toLowerCase()+' (no se cobra)'):on?'Reanudar la cuota desde '+MES[i].toLowerCase():'Pausar desde '+MES[i].toLowerCase()+' hasta que la reanuden (no se cobra y la app del socio queda limitada)'}"><i aria-hidden="true"></i>Pausa</button>` }
 /* ---------- lote 47: dar de baja la cuota ---------- */
 const y47Num=k=>{ const [y,m]=String(k||'').split('-').map(Number); return y*12+m };
 const y47Mes=k=>+String(k||'').split('-')[1]||0;
@@ -8053,13 +8079,13 @@ function y47Card(s){ if(!s||!s.plan||esFam(s)) return ''; const P1=PROFE.split('
   if(s.baja) return `<section class="card y47 baja" id="y47"><div class="ttl"><b>Tu cuota</b><span class="pill baja">De baja</span></div>
     <p class="y47t">Diste de baja tu cuota desde <b>${MES[y47Mes(s.baja)].toLowerCase()}</b>: no se te cobra más.${d44Lista(s).length?' Los meses que quedaron sin pagar siguen figurando.':''}</p>
     <button type="button" class="btn y47btn" data-y47baja="0">↺ Volver a activar mi cuota</button></section>`;
-  const pz=y47PausaMes(s), enP=[M,M+1].filter(i=>i<12&&y46Pausa(s,i)), desde=s.pagos[mk(Y,M)]?M+1:M, nomP=pz===M?'este mes':pz!=null?MES[pz].toLowerCase():'';
+  const pz=y47PausaMes(s), enP=[M,M+1].filter(i=>i<12&&y46Pausa(s,i)).slice(0,1), desde=s.pagos[mk(Y,M)]?M+1:M, nomP=pz===M?'este mes':pz!=null?MES[pz].toLowerCase():'';
   return `<section class="card y47" id="y47"><div class="ttl"><b>Tu cuota</b><span>${esc(s.plan)} · ${fmt(s.precio)}</span></div>
-    ${enP.map(i=>`<div class="y47pz"><span><span aria-hidden="true">⏸</span> ${i===M?'Este mes':MES[i]} está en pausa: no se cobra.</span><button type="button" class="linkb" data-y46pausa="${i}" data-on="0">Reanudar</button></div>`).join('')}
+    ${enP.map(i=>`<div class="y47pz"><span><span aria-hidden="true">⏸</span> ${i===M?'Tu cuota está en pausa':'Tu cuota se pausa desde '+MES[i].toLowerCase()}: no se cobra hasta que la reanudes.</span><button type="button" class="linkb" data-y46pausa="${i}" data-on="0">Reanudar</button></div>`).join('')}
     <div class="y46 y47box"><div class="y46top">
-      ${pz!=null?`<button type="button" class="y46pz" data-y46pz="${pz}" aria-expanded="false"><span aria-hidden="true">⏸</span> Pausar ${nomP}</button>`:''}
+      ${pz!=null?`<button type="button" class="y46pz" data-y46pz="${pz}" aria-expanded="false"><span aria-hidden="true">⏸</span> Pausar ${pz===M?'mi cuota':'desde '+nomP}</button>`:''}
       <button type="button" class="y46pz y47bz" data-y47bz="1" aria-expanded="false"><span aria-hidden="true">🚪</span> Dar de baja mi cuota</button></div>
-    ${pz!=null?`<div class="y46pan y46conf" aria-hidden="true"><div class="y46in"><p class="y46q">¿Pausar ${nomP}?</p><small class="y46h">Si no vas a poder venir, ${pz===M?'este mes':'ese mes'} no pagás la cuota ni te queda debiendo. ${MES[(pz+1)%12]} sigue normal.</small>
+    ${pz!=null?`<div class="y46pan y46conf" aria-hidden="true"><div class="y46in"><p class="y46q">¿Pausar tu cuota${pz===M?'':' desde '+nomP}?</p><small class="y46h">Si no vas a poder venir, no pagás la cuota ni te queda debiendo hasta que la reanudes. Lo hacés cuando quieras desde acá.</small>
       <div class="y46ops"><button type="button" class="y46si" data-y46pausa="${pz}" data-on="1" tabindex="-1">Sí, pausar</button><button type="button" data-y46cerrar="1" tabindex="-1">No</button></div></div></div>`:''}
     <div class="y46pan y47conf" aria-hidden="true"><div class="y46in"><p class="y46q">¿Dar de baja tu cuota?</p>
       <small class="y46h">Si no vas a venir más, desde <b>${MES[desde%12].toLowerCase()}</b> no se te cobra la cuota.${d44Lista(s).length?' Los meses que debés siguen figurando.':''} Si después querés volver, la activás desde acá. ${esc(P1)} lo va a ver en el panel.</small>
@@ -8067,7 +8093,7 @@ function y47Card(s){ if(!s||!s.plan||esFam(s)) return ''; const P1=PROFE.split('
 function y47Banner(s){ if(!s||!s.baja||!s.plan||esFam(s)) return '';
   return `<div class="y47ban" role="status"><span aria-hidden="true">🚪</span><span><b>Dio de baja su cuota</b><small>Desde ${MES[y47Mes(s.baja)].toLowerCase()} no se le cobra. Lo hizo desde la app.</small></span><button type="button" class="mini" data-y47rea="1">Reactivar</button></div>` }
 /* al volver a activar: los meses que estuvo de baja quedan en pausa (no se cobran) */
-function y47Reactivar(s){ const L=(s.pausas||[]).slice(); for(let n=y47Num(s.baja);n<Y*12+M;n++){ const k=Math.floor(n/12)+'-'+(n%12); if(!L.includes(k)) L.push(k) } s.pausas=L; s.baja=null }
+function y47Reactivar(s){ const L=(s.pausas||[]).slice(); for(let n=y47Num(s.baja);n<Y*12+M;n++){ const k=Math.floor(n/12)+'-'+(n%12); if(!L.includes(k)) L.push(k) } s.pausas=y101Quitar(L,mk(Y,M),false); s.baja=null }
 document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-y47ir],[data-y47bz],[data-y47baja],[data-y47rea]'); if(!t) return;
   e.preventDefault(); e.stopImmediatePropagation(); const d=t.dataset, P1=PROFE.split(' ')[0];
   if(d.y47ir){ S.selMonth=M; S.y47ver=true; if(S.tab!=='cuotas'){ S.tab='cuotas'; S.forceTop=true } render(); setTimeout(()=>{ const c=document.getElementById('y47'); if(c){ c.scrollIntoView({block:'start',behavior:reduceMotion?'auto':'smooth'}); c.classList.remove('y47flash'); void c.offsetWidth; c.classList.add('y47flash') } },reduceMotion?30:380); return }
@@ -8470,6 +8496,37 @@ function dashSoltar(){ const d=dashDr; if(!d) return; dashDr=null;
   const orden=[...d.dash.children].map(w=>w.dataset.dw); S.dashEd.sort((a,b)=>orden.indexOf(a.id)-orden.indexOf(b.id)); dashBar() }
 document.addEventListener('pointerup',dashSoltar); document.addEventListener('pointercancel',dashSoltar);
 
+/* v100 · el profe pausó la cuota de este mes: el socio ve solo la cuota, sus pagos y el gimnasio */
+function y100Lim(s){ const k=mk(Y,M); return !!(S.view==='socio'&&s&&s.plan&&!esFam(s)&&y101Prof(s.pausas,Y*12+M)&&!s.pagos[k]&&!y47Baja(s,M)) }
+function y100Pagos(s){ return Object.entries(s.pagos||{}).filter(x=>x[1]).map(([k,p])=>{ const [y,m]=k.split('-').map(Number); return {y,m,p} }).sort((a,b)=>b.y-a.y||b.m-a.m) }
+function y100Cuota(s){ const L=y100Pagos(s), mes=MES[M].toLowerCase();
+  return `<h2>Tu cuota</h2>
+  <section class="status pause y100st"><div class="y100top"><span class="lab">Cuota de ${mes}</span><span class="pill pause">En pausa</span></div>
+    <span class="big">Tu cuota está en pausa <span aria-hidden="true">⏸</span></span>
+    <span class="sub num">${esc(s.plan)} · ${fmt(s.precio)}</span>
+    <span class="sub">Tu gimnasio la pausó. Reanudala para volver a usar toda la app.</span>
+    <button type="button" class="btn" data-y46pausa="${M}" data-on="0">▶ Reanudar mi cuota</button></section>
+  <section class="card"><div class="ttl"><b>Tus pagos</b><span class="num">${L.length===1?'1 pago':L.length+' pagos'}</span></div>
+    ${L.length?L.map(x=>`<div class="y100pago"><span><b>${MES[x.m]} ${x.y}</b><small>Pagado${x.p.fecha?' el '+esc(x.p.fecha):''}${x.p.medio?' · '+esc(x.p.medio):''}</small></span><b class="num">${x.p.monto!=null?fmt(x.p.monto):''}</b></div>`).join(''):'<p class="y100no">Todavía no tenés pagos registrados.</p>'}</section>
+  <button class="btn ghost logout" id="logout">Cerrar sesión</button>` }
+function y100Entrar(){ S.y100=true; S.chSheet=false; S.sw.run=false; S.rest.run=false; S.lastTab=null;
+  document.querySelectorAll('dialog[open]').forEach(d=>{ try{ d.close() }catch(e){} }); document.querySelectorAll('.actw,.fcrop').forEach(x=>x.remove()) }
+function y100Salir(){ S.y100=false; S.tab='inicio'; S.lastTab=null; S.forceTop=true;
+  if(CLOUD) setTimeout(()=>{ loadAll().then(()=>render(true)).catch(()=>{}) },2500) }   /* la base vuelve a dar rutina, chat y progresos */
+const y100RenderSocio=renderSocio;
+renderSocio=function(){ const s=S.user&&!c2EsPend()?me():null;
+  if(!y100Lim(s)){ if(S.y100) y100Salir(); return y100RenderSocio.apply(this,arguments) }
+  if(!S.y100) y100Entrar();
+  const T=[['cuotas','Cuota'],['gimnasio','Gimnasio']]; if(!T.some(t=>t[0]===S.tab)) S.tab='cuotas'; S.y47ver=false;
+  const ix=k=>Math.max(0,T.findIndex(t=>t[0]===k)), ti=ix(S.tab), pi=ix(S.lastTab||S.tab);
+  const prev=document.querySelector('#app .screen'), same=prev&&prev.id==='scr-'+S.tab, keep=same?prev.scrollTop:0;
+  $('#app').innerHTML=`<div class="phone"><div class="sbar" aria-hidden="true"><span class="num">9:41</span><span class="sicons"><i></i><i></i><i></i><b></b></span></div>
+  <header class="apphead"><img src="${document.querySelector('.brand img').src}" alt=""><div class="wm"><b>Training</b><span>CLUB</span></div></header>
+  <div class="screen ${same?'':'enter '+(ti>pi?'fromr':ti<pi?'froml':'')}" id="scr-${S.tab}">${S.tab==='gimnasio'?screenGimnasio():y100Cuota(s)}</div>
+  <nav class="nav y100nav" aria-label="Secciones"><span class="ind" style="--x:${pi}"></span>${T.map(([k,l])=>`<button data-tab="${k}" ${S.tab===k?'aria-current="page"':''}>${ICONS[k]}<span>${l}</span></button>`).join('')}</nav></div>`;
+  const scr=document.querySelector('#app .screen'); if(S.forceTop){ S.forceTop=false; scr.scrollTop=0 } else scr.scrollTop=keep;
+  if(pi!==ti){ const ind=document.querySelector('.nav .ind'); void ind.offsetWidth; ind.style.setProperty('--x',ti) }
+  S.indFrom=null; S.lastTab=S.tab };
 function render(quieto){ if(CLOUD&&!S.ready){$('#app').innerHTML=splash();return}
   const y=scrollY; const fa=document.activeElement, fid=fa&&fa.id;
   const inicio=fa?.selectionStart, fin=fa?.selectionEnd, direccion=fa?.selectionDirection;
@@ -8589,7 +8646,7 @@ async function cargarChat(dado){ if(!CLOUD||!sb) return;
 function chRefrescar(dePush){
   const yoSocio=S.view==='socio'&&S.user, enChat=yoSocio&&(S.tab==='chat'||(S.tab==='inicio'&&S.chSheet)), enPanel=S.view==='duenio'&&S.pro&&S.ptabP==='mensajes';
   if(dePush){ const c1v=yoSocio?null:c1xChatFn(), nuevos=MSGS.filter(m=>m.nuevo&&(yoSocio?m.de==='profe':m.de==='socio'&&c1v(m.k)));
-    if(nuevos.length&&!enChat&&!(enPanel&&S.chSel===nuevos[nuevos.length-1].k)) toast(yoSocio?'💬 Te respondió '+(nuevos[nuevos.length-1].autor||'tu profe'):'💬 Mensaje nuevo de '+(nuevos[nuevos.length-1].autor||'un socio')) }
+    if(nuevos.length&&!S.y100&&!enChat&&!(enPanel&&S.chSel===nuevos[nuevos.length-1].k)) toast(yoSocio?'💬 Te respondió '+(nuevos[nuevos.length-1].autor||'tu profe'):'💬 Mensaje nuevo de '+(nuevos[nuevos.length-1].autor||'un socio')) }
   const lst=document.getElementById('chatlist');
   if((enChat||(enPanel&&S.chSel))&&lst){ const k=enChat?chK(me()):S.chSel, L=MSGS.filter(m=>m.k===k);
     const alFinal=lst.scrollHeight-lst.clientHeight-lst.scrollTop<60, posicion=lst.scrollTop;
@@ -8726,7 +8783,7 @@ function screenGimnasio(){
   ${svHtml()}
   ${horariosHtml()}${proximosCierres()||'<section class="card"><h3>Próximos cierres</h3><p>No hay cierres programados.</p></section>'}
   ${esFam(s)?`<section class="card famcard"><div class="famico" aria-hidden="true">🧹</div><b>Cómo pagar</b><p>No pagás cuota. ${famChiste()}</p></section>`:`<section class="card">${comoPagarHtml(monto)}</section>`}
-  ${sugCard()}</div>`}
+  ${S.y100?'':sugCard()}</div>`}
 
 /* v77 · equipo del gimnasio: el dueño primero y los profes abajo; lo arma el dueño en el panel (Info del gimnasio) */
 function eqNorm(x){ return {n:gTxt(x&&x.n).slice(0,60),r:gTxt(x&&x.r).slice(0,60),b:gTxt(x&&x.b).slice(0,300)} }
@@ -8933,12 +8990,12 @@ document.addEventListener('click',e=>{
   if(b.id==='mbgo'){const s=DB.socios[S.sel]; const set=S.msel.set.slice().sort((a,c)=>a-c); if(!set.length) return;
     let fecha=($('#mbfecha').value||'').trim(); if(!/^\d{1,2}\/\d{1,2}$/.test(fecha)){toast('Fecha como dd/mm, ej: 05/11');return $('#mbfecha').focus()} fecha=fecha.split('/').map(x=>x.padStart(2,'0')).join('/');
     const medio=$('#mbmedio').value;
-    for(const i of set){const v=parseInt((($('#monto'+i)||{}).value||'').replace(/\D/g,'')); s.pagos[mk(Y,i)]={fecha,medio,monto:v>0?v:montoMes(s,i)}}
+    for(const i of set){const v=parseInt((($('#monto'+i)||{}).value||'').replace(/\D/g,'')); s.pagos[mk(Y,i)]={fecha,medio,monto:v>0?v:montoMes(s,i)}; if(y46Pausa(s,i)) s.pausas=y101Quitar(s.pausas,mk(Y,i),true)}
     S.msel.set=[]; S.msel.edit=null; saveDB(); toast(set.length===1?'Pago registrado: '+MES[set[0]].toLowerCase():set.length+' meses registrados: '+set.map(i=>MES[i].slice(0,3).toLowerCase()).join(', '));
     render(true); set.forEach((i,k)=>flashMes(i,k)); return}
   if(b.dataset.pay){const s=DB.socios[S.sel];const i=+b.dataset.pay;const medio=$('#medio'+i).value;const monto=parseInt(($('#monto'+i).value||'').replace(/\D/g,''))||0;let fecha=($('#fecha'+i).value||'').trim();
     if(!/^\d{1,2}\/\d{1,2}$/.test(fecha)){toast('Fecha como dd/mm, ej: 05/11');return $('#fecha'+i).focus()} fecha=fecha.split('/').map(x=>x.padStart(2,'0')).join('/');
-    const had=!!s.pagos[mk(Y,i)]; s.pagos[mk(Y,i)]={fecha,medio,monto};S.msel.set=S.msel.set.filter(x=>x!==i);S.msel.edit=null;saveDB();toast((had?'Pago de ':'Pago registrado: ')+MES[i].toLowerCase()+(had?' actualizado':''));render(true);flashMes(i,0);return}
+    const had=!!s.pagos[mk(Y,i)]; s.pagos[mk(Y,i)]={fecha,medio,monto};if(y46Pausa(s,i)) s.pausas=y101Quitar(s.pausas,mk(Y,i),true);S.msel.set=S.msel.set.filter(x=>x!==i);S.msel.edit=null;saveDB();toast((had?'Pago de ':'Pago registrado: ')+MES[i].toLowerCase()+(had?' actualizado':''));render(true);flashMes(i,0);return}
   if((b.dataset.dok||b.dataset.dno)&&!puedeP('aprobar')) return toast('No tenés permiso para aprobar celulares');
   if(b.dataset.dok){sb.from('dispositivos').update({aprobado:true}).eq('uid',b.dataset.dok).then(({error})=>{if(error)return toast(errTxt(error));toast('Celular aprobado');reload(true)});return}
   if(b.dataset.dno){sb.from('dispositivos').delete().eq('uid',b.dataset.dno).then(({error})=>{if(error)return toast(errTxt(error));toast('Rechazado');reload(true)});return}
@@ -9169,7 +9226,7 @@ function gsSave(){ if(S.view==='duenio'&&S.ptabP==='cuotas'&&!S.sel){ if(!pdSave
     s.name=DD.name; s.alta=DD.alta; s.nac=DD.nac;
     if(S.user&&S.user.dni===s.dni){S.user.name=DD.name;S.name=DD.name;try{localStorage.setItem('tc-sesion',JSON.stringify(S.user));localStorage.setItem('tc-perfil',JSON.stringify({photo:S.photo,name:DD.name}))}catch(x){}} }
   if(CC){ if(CC.plan&&!s.plan){s.desde=mk(Y,M);s.desdeDia=D} if(!CC.plan){s.desde=null;s.desdeDia=null} s.plan=CC.plan; s.precio=CC.plan?CC.precio:0; s.vence=CC.ve }
-  PP.forEach(([i,p])=>s.pagos[mk(Y,i)]=p);
+  PP.forEach(([i,p])=>{ s.pagos[mk(Y,i)]=p; if(y46Pausa(s,i)) s.pausas=y101Quitar(s.pausas,mk(Y,i),true) });
   if(RR) s.rutina=RR;
   const ed=S.eday; S.fd=null; S.dirty=false; S.edit=null; S.eday=ed; if(S.msel) S.msel.edit=null;
   saveDB();
